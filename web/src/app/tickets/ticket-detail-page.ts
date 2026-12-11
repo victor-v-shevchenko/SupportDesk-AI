@@ -79,11 +79,11 @@ import { GeneratedSummary, TicketSummaryBox } from './ticket-summary';
 
       <section class="slot reply" aria-labelledby="reply-heading">
         <h2 id="reply-heading">Suggested reply</h2>
-        <app-reply-panel [ticketId]="t.id" (followUpsChanged)="followUps.reload()" (runEnded)="usageChanged($event)" />
+        <app-reply-panel #reply [ticketId]="t.id" (followUpsChanged)="followUps.reload()" (runEnded)="usageChanged($event)" />
       </section>
 
       <section class="slot follow-ups" aria-labelledby="follow-ups-heading">
-        <app-follow-ups #followUps [ticketId]="t.id" />
+        <app-follow-ups #followUps [ticketId]="t.id" [shownInReply]="reply.shownProposals()" />
       </section>
     }
   `,

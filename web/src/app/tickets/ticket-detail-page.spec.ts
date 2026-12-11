@@ -4,6 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { FollowUps } from '../api/follow-ups.models';
+import { ReplyEvent } from '../api/replies.models';
+import { RepliesService } from '../api/replies.service';
 import { TicketClassification, TicketDetail } from '../api/tickets.models';
 import { TicketsService } from '../api/tickets.service';
 import { ReplyPanel } from './reply-panel';
@@ -345,6 +347,34 @@ describe('TicketDetailPage', () => {
 
     el = await settle(fixture);
     expect(el.querySelector('.follow-ups .empty')?.textContent).toContain('No follow-ups yet');
+  });
+
+  it('shows a new proposal once, in the reply, and lists it again when another reply starts', async () => {
+    const proposal = { id: 'p1', title: 'Open a carrier trace', notes: '', dueDate: null, status: 'Pending' } as const;
+    const never = new Promise<void>(() => undefined);
+    let runs = 0;
+    vi.spyOn(TestBed.inject(RepliesService), 'stream').mockImplementation(async function* (): AsyncGenerator<ReplyEvent> {
+      if (++runs > 1) {
+        await never;
+      }
+
+      yield { type: 'tool_call', name: 'propose_follow_up_task', proposal };
+      yield { type: 'done', replyRunId: 'r1' };
+    });
+    const pending: FollowUps = { proposals: [{ ...proposal, replyRunId: 'r1', createdAt: '2026-11-01T12:00:00Z', expiresAt: '2026-11-02T12:00:00Z' }], tasks: [] };
+    const fixture = create();
+    http.expectOne('/api/tickets/2').flush(ticket);
+    let el = await settle(fixture);
+
+    el.querySelector<HTMLButtonElement>('.reply .suggest')!.click();
+    el = await settle(fixture, pending);
+    expect(el.querySelectorAll('.reply app-proposal-card')).toHaveLength(1);
+    expect(el.querySelectorAll('.follow-ups app-proposal-card')).toHaveLength(0);
+
+    el.querySelector<HTMLButtonElement>('.reply .suggest')!.click();
+    el = await settle(fixture, pending);
+    expect(el.querySelectorAll('.reply app-proposal-card')).toHaveLength(0);
+    expect(el.querySelectorAll('.follow-ups app-proposal-card')).toHaveLength(1);
   });
 
   it('says the ticket was not found on a 404, without a retry', async () => {

@@ -460,3 +460,10 @@ Entry format (from CLAUDE.md):
 - What was wrong: 9 of the 10 orders in `seed/orders.json` had a last update later than the ticket asking about them, and all seed dates were fixed, so a follow-up proposed in December was due two months after the order's last event.
 - Fix: the seed files have consistent dates, and they move together to the day the database is first seeded (`fix/seed-dates`).
 - Test: `SeedDataTests.An_order_s_last_update_is_before_the_ticket_about_it`, `SeedingTests.Fresh_database_gets_recent_dates_with_tickets_and_orders_moved_together` and `SeedingTests.Restart_keeps_order_dates_in_step_with_the_tickets_already_stored`.
+
+## 2026-12-11 — A proposed follow-up was shown twice
+- Step: 8
+- Found by: browser check (Claude Code, portfolio captures of T-1002)
+- What was wrong: a new proposal appeared in the suggested reply and again under Follow-ups, each with its own Confirm button, which read as two tasks.
+- Fix: the follow-ups list leaves out a pending proposal while the reply shows it (`fix/proposal-shown-once`).
+- Test: `leaves out a pending proposal the reply above shows, and brings it back when the reply no longer does` (`follow-ups.spec.ts`), and the one-Confirm check in `the proposal card is operable by keyboard` (e2e `accessibility.spec.ts`).
