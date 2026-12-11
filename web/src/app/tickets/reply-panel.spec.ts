@@ -224,6 +224,47 @@ describe('ReplyPanel', () => {
     expect(changes).toBe(2);
   });
 
+  it.each([
+    [409, 'Conflict'],
+    [404, 'Not Found'],
+  ])('tells the page its follow-ups changed when confirming finds the proposal gone (%i)', async (status, statusText) => {
+    const fixture = create();
+    click(fixture.nativeElement, '.suggest');
+    streams[0].push(
+      { type: 'tool_call', name: 'propose_follow_up_task', proposal: { id: 'p1', title: 'Trace the parcel', notes: '', dueDate: null, status: 'Pending' } },
+      { type: 'done', replyRunId: 'r1' },
+    );
+    const el = await settle(fixture);
+    let changes = 0;
+    fixture.componentInstance.followUpsChanged.subscribe(() => changes++);
+
+    click(el, 'app-proposal-card .confirm');
+    TestBed.inject(HttpTestingController).expectOne('/api/follow-ups/p1/confirm').flush(null, { status, statusText });
+    await settle(fixture);
+
+    expect(changes).toBe(1);
+  });
+
+  it('keeps reporting a proposal as shown when the reply fails or is stopped, until a new reply starts', async () => {
+    const fixture = create();
+    const proposal = { id: 'p1', title: 'Trace the parcel', notes: '', dueDate: null, status: 'Pending' } as const;
+    const shown = () => fixture.componentInstance.shownProposals();
+
+    click(fixture.nativeElement, '.suggest');
+    streams[0].push({ type: 'tool_call', name: 'propose_follow_up_task', proposal });
+    streams[0].fail(new ReplyStreamEndedError());
+    let el = await settle(fixture);
+    expect(el.querySelector('[role=alert]')).not.toBeNull();
+    expect(shown()).toEqual(['p1']);
+
+    click(el, '.suggest');
+    expect(shown()).toEqual([]);
+    streams[1].push({ type: 'tool_call', name: 'propose_follow_up_task', proposal: { ...proposal, id: 'p2' } });
+    el = await settle(fixture);
+    click(el, '.stop');
+    expect(shown()).toEqual(['p2']);
+  });
+
   it('shows a proposal the server reports as already confirmed without a Confirm button', async () => {
     const fixture = create();
     click(fixture.nativeElement, '.suggest');

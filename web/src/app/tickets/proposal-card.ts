@@ -57,6 +57,8 @@ export class ProposalCard {
   /** The status the server last reported; a proposal straight from the reply stream is pending. */
   readonly status = input<ProposalStatus>('Pending');
   readonly confirmed = output<FollowUpTask>();
+  /** Confirming found the proposal expired or deleted, so a list loaded earlier that still has it as pending is out of date. */
+  readonly gone = output<void>();
 
   private readonly followUps = inject(FollowUpsService);
   /** Follows the input, and moves on when this card confirms the proposal or finds it expired. */
@@ -77,10 +79,15 @@ export class ProposalCard {
       this.state.set('Confirmed');
       this.confirmed.emit(task);
     } catch (error) {
-      if (error instanceof HttpErrorResponse && error.status === 409) {
+      const status = error instanceof HttpErrorResponse ? error.status : undefined;
+      if (status === 409) {
         this.state.set('Expired');
       } else {
-        this.error.set(error instanceof HttpErrorResponse && error.status === 404 ? 'This proposal no longer exists.' : "Couldn't confirm the task. Try again.");
+        this.error.set(status === 404 ? 'This proposal no longer exists.' : "Couldn't confirm the task. Try again.");
+      }
+
+      if (status === 409 || status === 404) {
+        this.gone.emit();
       }
     } finally {
       this.confirming.set(false);

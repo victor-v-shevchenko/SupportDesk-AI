@@ -22,8 +22,10 @@ import { ProposalCard } from './proposal-card';
         <button type="button" (click)="followUps.reload()">Try again</button>
       </div>
     } @else if (followUps.hasValue()) {
-      @if (tasks().length === 0 && pending().length === 0) {
-        <p class="empty">{{ pendingInReply() ? 'A proposed follow-up is waiting in the suggested reply above.' : 'No follow-ups yet.' }}</p>
+      @if (pendingInReply()) {
+        <p class="in-reply">A proposed follow-up is waiting in the suggested reply above.</p>
+      } @else if (tasks().length === 0 && pending().length === 0) {
+        <p class="empty">No follow-ups yet.</p>
       }
       @if (tasks().length > 0) {
         <ul class="tasks">
@@ -53,7 +55,7 @@ import { ProposalCard } from './proposal-card';
     .due { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; }
     .notes { margin: 0.125rem 0 0; }
     app-proposal-card { margin-bottom: 0.5rem; }
-    .loading, .empty { color: var(--muted); }
+    .loading, .empty, .in-reply { color: var(--muted); }
     .error { color: var(--danger); }
   `,
 })

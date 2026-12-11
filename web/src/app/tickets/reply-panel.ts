@@ -36,7 +36,7 @@ type ReplyStatus = 'idle' | 'streaming' | 'done' | 'stopped' | 'error';
             @if (call.name === 'lookup_order_status') {
               <app-order-status-card [orderNumber]="call.arguments.orderNumber" [result]="call.result" />
             } @else if (call.name === 'propose_follow_up_task') {
-              <app-proposal-card [proposal]="call.proposal" [status]="call.proposal.status" (confirmed)="followUpsChanged.emit()" />
+              <app-proposal-card [proposal]="call.proposal" [status]="call.proposal.status" (confirmed)="followUpsChanged.emit()" (gone)="followUpsChanged.emit()" />
             }
           }
         </div>
@@ -117,7 +117,7 @@ type ReplyStatus = 'idle' | 'streaming' | 'done' | 'stopped' | 'error';
 })
 export class ReplyPanel {
   readonly ticketId = input.required<number>();
-  /** A reply proposed a follow-up, or one was confirmed here, so the page's follow-ups list is out of date. */
+  /** A reply proposed a follow-up, or one was confirmed or found expired here, so the page's follow-ups list is out of date. */
   readonly followUpsChanged = output<void>();
   /** A run ended (finished, failed, stopped or replaced by a second Suggest); the value is how many model calls it made (the `usage` event says; 1 when it ended before it). */
   readonly runEnded = output<number>();
