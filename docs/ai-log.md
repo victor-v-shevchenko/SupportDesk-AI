@@ -426,6 +426,27 @@ Entry format (from CLAUDE.md):
 - Fix: the label is `Ticket number:`, and a ticket with no order says `Order number: none` (`fix/ticket-number-label`).
 - Test: `TicketPromptFormatterTests.Labels_the_ticket_number_and_says_none_when_there_is_no_order_number`. It covers the prompt text, not what a model writes.
 
+## 2026-12-11 — Suggested replies ended with notes for the agent
+- Step: 5
+- Found by: browser check (T-1008 replies from Opus 5.5)
+- What was wrong: `reply.v4` asked the model to "suggest what the agent could check", so replies carried a "Notes for the agent" section inside the text meant for the customer: 26 of 36 golden replies in the 2026-11-03 Opus run.
+- Fix: `reply.v5` makes the whole output the message to the customer (`fix/customer-only-replies`). 0 of 36 in the 2026-12-11 run.
+- Test: `ReplyPromptBuilderTests.The_configured_reply_prompt_asks_for_a_plain_text_message_to_the_customer_and_nothing_else`. It covers the prompt text; what the model writes was checked by reading the saved replies.
+
+## 2026-12-11 — Markdown in replies that the page shows as plain text
+- Step: 5
+- Found by: browser check (Opus 5.5)
+- What was wrong: no reply prompt said the output is plain text, so `**Exchange**` and `---` showed up as typed: 31 of 36 golden replies in the 2026-11-03 Opus run.
+- Fix: `reply.v5` asks for plain text with no Markdown and keeps the `[n]` markers (`fix/customer-only-replies`). 0 of 36 in the 2026-12-11 run.
+- Test: the same test as above, with the same limit.
+
+## 2026-12-11 — A summary guessed the customer's gender from a name
+- Step: 6
+- Found by: browser check (T-1015 summary from Opus 5.5)
+- What was wrong: the summary called the customer "she", but the ticket gives only a name. Five golden replies in the 2026-11-03 Opus run did the same.
+- Fix: `summary.v3` writes "the customer" or "they", and `reply.v5` has the same rule (`fix/customer-only-replies`).
+- Test: `SummaryServiceTests.The_committed_prompt_states_the_summary_rules`. It covers the prompt text, not what a model writes.
+
 ## 2026-12-11 — Order updates were dated after the tickets about them
 - Step: 2
 - Found by: browser check (Claude Code, portfolio captures of T-1002)
