@@ -18,13 +18,10 @@ public static partial class TicketPromptFormatter
 
         var text = new StringBuilder();
         text.Append("<ticket>\n");
-        text.Append(CultureInfo.InvariantCulture, $"Number: {Escape(ticket.Number)}\n");
+        text.Append(CultureInfo.InvariantCulture, $"Ticket number: {Escape(ticket.Number)}\n");
         text.Append(CultureInfo.InvariantCulture, $"Customer: {Escape(ticket.CustomerName)}\n");
-        if (ticket.OrderNumber is { } orderNumber)
-        {
-            text.Append(CultureInfo.InvariantCulture, $"Order number: {Escape(orderNumber)}\n");
-        }
-
+        // Said even when there is none: with the line left out, a model gave the ticket number as the order number
+        text.Append(CultureInfo.InvariantCulture, $"Order number: {Escape(ticket.OrderNumber ?? "none")}\n");
         text.Append(CultureInfo.InvariantCulture, $"Subject: {Escape(ticket.Subject)}\n");
         text.Append(CultureInfo.InvariantCulture, $"Body:\n{Escape(ticket.Body)}\n");
         text.Append("</ticket>");

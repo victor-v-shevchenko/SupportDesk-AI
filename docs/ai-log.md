@@ -418,3 +418,10 @@ Entry format (from CLAUDE.md):
 - What was wrong: the ticket body, summary, classification reason, reply, follow-up notes and article body had `max-width: 70ch`, so on a wide screen they used about half of the detail column.
 - Fix: the caps are removed, so the text fills its column (`fix/page-scrollbar`).
 - Test: `the list is on the left and the ticket on the right` (e2e `layout.spec.ts`) now checks that the body, summary and reply span the column.
+
+## 2026-12-11 — A summary gave the ticket number as the order number
+- Step: 3a
+- Found by: browser check (Claude Code, reading the user's screenshots of T-1015 and T-1023, most likely taken with llama3.1:8b)
+- What was wrong: `TicketPromptFormatter` labelled the ticket number just `Number:` and left the order line out when the ticket had no order, while the summary prompt asks for the order number, so the summary said "Order number: T-1015".
+- Fix: the label is `Ticket number:`, and a ticket with no order says `Order number: none` (`fix/ticket-number-label`).
+- Test: `TicketPromptFormatterTests.Labels_the_ticket_number_and_says_none_when_there_is_no_order_number`. It covers the prompt text, not what a model writes.
