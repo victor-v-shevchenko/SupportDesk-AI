@@ -63,6 +63,19 @@ The step 12 README answered "what is everything" in one 207-line page: quick sta
 - [ ] No file outside `README.md`, `docs/` and PLAN.md 12 changes
 - [ ] The `reviewer` subagent checked accuracy, completeness and presentation, and every finding is fixed or answered in the pull request
 
+## Follow-up: findings after the merge
+
+Branch `fix/portfolio-docs-findings`, after #80. A read of the merged docs, compared with the engineer's TimeTrack project, found claims that were too strong and things that were missing. Still documentation only, but it also touches the brief and this folder, which the scope above left out:
+
+- [ ] The same-model review exceptions name the README and PLAN.md part of step 12 everywhere they're listed, and the README says which model implemented which steps
+- [ ] The README doesn't claim more than the repository shows: tests for bugs (59 of 66), what the reviewer can read, who implements, and the evaluation's denominators and leak check
+- [ ] The README tells three bugs from the log, each with its lesson
+- [ ] Each current defect is stated once, under Known limitations; authentication and production hosting are stated once, under Out of scope (this replaces the authentication bullet that spec 16 put in Possible improvements)
+- [ ] The README and `docs/getting-started.md` say how to stop the app and reset the database
+- [ ] Test counts link to a CI run on `main`
+- [ ] `docs/ai-engineering.md` says "the engineer", `SupportDesk-AI.md` says who wrote it and when, and `docs/specs/README.md` says where each spec's criteria were ticked off and which stayed open
+- [ ] The engineering highlights are grouped by theme
+
 ## Review focus
 
 Accuracy of every claim and number against the repository, and whether anything the step 12 README held is now unreachable.

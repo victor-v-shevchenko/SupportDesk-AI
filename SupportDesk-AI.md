@@ -1,5 +1,7 @@
 # Project: SupportDesk AI (.NET + Angular + LLM)
 
+> The project brief, written by the engineer with Claude before step 1 (2026-10-31) and kept unchanged below as the original scope. "You" is the engineer. The current design is in [PLAN.md](PLAN.md).
+
 A support-ticket assistant that shows you can build production-style LLM features: RAG, structured output, tool calling and streaming, plus the safeguards around them.
 
 ## Features

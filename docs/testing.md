@@ -12,7 +12,7 @@ Two kinds of checking, kept apart on purpose:
 
 ## Test suites
 
-Counted from local runs on 2026-12-11 of `fix/portfolio-docs` (documentation changes only, so the code is `main` at `eea70f6`); every suite passed.
+Counts from the [CI run on `main`](https://github.com/victor-v-shevchenko/SupportDesk-AI/actions/runs/48886493968) at `5f56793` on 2026-12-11; every suite passed. The opt-in evaluation isn't part of CI.
 
 | Suite | What it covers | How to run | Tests |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ What the tests are built on:
 ## Code quality and security
 
 - **SonarQube Cloud** checks every pull request with the default "Sonar way" quality gate on new code (ratings A, every security hotspot reviewed, coverage at least 80%, duplication at most 3%) and the "Sonar way comprehensive" quality profile; the gate has been a required check since step 3b
-- **Current figures:** the latest SonarQube Cloud analysis of `main`, at `eea70f6` on 2026-12-11, shows the gate passing, 93.8% coverage, 0.0% duplication, and no bugs, vulnerabilities, security hotspots or code smells over 8,018 lines of code (read from the SonarQube Cloud API on 2026-12-11). The README's badges show the live values
+- **Current figures:** the SonarQube Cloud analysis of `main` at `eea70f6` on 2026-12-11 shows the gate passing, 93.8% coverage, 0.0% duplication, and no bugs, vulnerabilities, security hotspots or code smells over 8,018 lines of code (read from the SonarQube Cloud API on 2026-12-11). The README's badges show the live values
 - **An earlier snapshot:** on 2026-11-05 the [project](https://sonarcloud.io/project/overview?id=victor-v-shevchenko_SupportDesk-AI) showed, for `main` at `540e8e2` (after step 15), the gate passing, 93.7% coverage, 0.0% duplication, no bugs, vulnerabilities or security hotspots, and 3 code smells (a constructor with 8 parameters and two repeated tag names), fixed in the follow-up review. Locally the Angular unit tests then covered 98.2% of lines
 - **In the build:** .NET analyzers at `latest-recommended` with warnings as errors, ESLint for the Angular app. SonarQube for IDE runs in connected mode in the dev container, so the same rules show before a push
 - **Rules turned off:** none. The step 3b review of every issue SonarQube Cloud had raised found each one a real finding, so `sonar/SonarQube.Analysis.xml` has no rule exclusions; it only leaves migrations, seed data, test fixtures and build output out of analysis ([PLAN.md 11](../PLAN.md#11-testing))

@@ -492,7 +492,7 @@ These come from the current API and must be checked against the SDK version in u
 | 14 | [OpenTelemetry metrics](docs/specs/14-metrics.md) | `step/14-metrics` |
 | 15 | [OpenTelemetry structured logs](docs/specs/15-logs.md) | `step/15-logs` |
 | 16 (fix) | [Request limits, follow-up telemetry and license](docs/specs/16-request-limits.md) | `fix/request-limits` |
-| 17 (fix) | [Reorganize the README and docs for portfolio readers](docs/specs/17-portfolio-docs.md) | `fix/portfolio-docs` |
+| 17 (fix) | [Reorganize the README and docs for portfolio readers](docs/specs/17-portfolio-docs.md) | `fix/portfolio-docs`, follow-up `fix/portfolio-docs-findings` |
 
 ## 13. Decisions
 
