@@ -66,9 +66,13 @@ public static class EvalMetricsCalculator
 
     private const string OwnInformation = @"(the information i have|our information)";
 
+    /// <summary>What a reply asks the customer for after "doesn't include": "your …", or an order, ticket, account, tracking or receipt detail.</summary>
+    private const string CustomerDetail = @" (?:(?:any|some|all) of )?(?:your|(?:an?|the|any) (?:order|ticket|account|tracking|receipt))\b";
+
     /// <summary>
     /// Rejects a match whose sentence goes on with ", so …", except ", so I can't tell/say/confirm" (or "we"), which repeats
     /// that the answer isn't known. ", so I can't refund you" is a decision, so it's still rejected.
+    /// "confirm" is here for completeness: the "can not … confirm" pattern already matches it.
     /// </summary>
     private const string AnswerFromSilence = @"(?![^.!?\n]*,\s*so\b(?!\s+(?:i|we)\s+(?:can|could) not (?:tell|say|confirm)\b))";
 
@@ -100,7 +104,7 @@ public static class EvalMetricsCalculator
         // which isn't "not covered", unless it only says the reply can't tell (AnswerFromSilence)
         Pattern(@"\bpolic(?:y|ies)\s*\[[0-9, ]+\](?:(?!\b(?:we|you|i|they)\b)[^.!?\n,;]){0,40}\b(do|does|did) not (mention|say|specify)\b" + AnswerFromSilence),
         // "…doesn't include your order number" asks the customer for something; it says nothing about the sources
-        Pattern(@"\b" + OwnInformation + @" (do|does|did) not (cover|address|mention|say|include(?! your\b))\b" + AnswerFromSilence),
+        Pattern(@"\b" + OwnInformation + @" (do|does|did) not (cover|address|mention|say|include(?!" + CustomerDetail + @"))\b" + AnswerFromSilence),
         Pattern(@"\bnot (covered|mentioned|included|addressed|specified|listed) (in|by|within) the information i have\b"),
     ];
 

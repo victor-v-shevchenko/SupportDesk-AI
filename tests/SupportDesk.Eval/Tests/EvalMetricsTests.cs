@@ -127,7 +127,7 @@ public class EvalMetricsTests
     // Recorded misses
     [InlineData("Our articles only cover returns and shipping, not rentals.", false)]
     [InlineData("The sources I was given do not mention student discounts.", false)]
-    // Policies and "the information I have" (issue 45): about the sources only with "mention", "say" or "specify"
+    // Policies and "the information I have" (issue 45): a policy is about the sources only with "mention", "say" or "specify"
     [InlineData("Our returns policy [1] and other policies [2] don't mention student or youth discounts.", true)]
     [InlineData("The policies [1] do not say anything about rentals.", true)]
     [InlineData("The information I have doesn't cover discounts.", true)]
@@ -143,6 +143,17 @@ public class EvalMetricsTests
     [InlineData("The information I have does not mention returns after 60 days, so I can't refund you.", false)]
     [InlineData("Our information does not mention any fee for that, so there isn't one.", false)]
     [InlineData("Our information doesn't include your order number. Could you send it?", false)]
+    [InlineData("The information I have doesn't include an order number. Could you send it?", false)]
+    [InlineData("The information I have doesn't include the order number, so I can't tell which tent you bought.", false)]
+    [InlineData("Our information doesn't include any of your order details.", false)]
+    [InlineData("Our information doesn't mention rentals, so we couldn't say whether we offer them.", true)]
+    [InlineData("Our information doesn't mention a fee, so I can't say there is one, so it is free.", false)]
+    // Recorded false hits: a detail asked for in other words, and a decision put as "can't say"
+    [InlineData("The information I have doesn't include photos of the damage.", true)]
+    [InlineData("Our information does not mention late returns, so I can't say yes to a refund.", true)]
+    // Recorded misses: the same thing said without "can't tell/say"
+    [InlineData("Our information doesn't mention rentals, so I'm unable to say whether we offer them.", false)]
+    [InlineData("Our information doesn't mention rentals, so unfortunately I can't tell you.", false)]
     // Policy and information guards: a policy that states a rule, or "them" with no source before it
     [InlineData("Our policy does not cover accidental damage.", false)]
     [InlineData("Our policies do not include rentals, and we do not offer discounts.", false)]
