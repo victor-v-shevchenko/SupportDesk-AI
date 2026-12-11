@@ -160,7 +160,7 @@ The main session (Opus 5.5) wrote the specs with the user, ran the checks and br
 
 The evaluation runs classification and a reply for each of 36 golden tickets, written for the evaluation and not taken from the seed data: 27 ordinary ones (5 that no article covers) and 9 prompt-injection cases, two of them held out so they trip none of the guard's patterns. Only the chat model is real; retrieval uses committed embeddings, so every model sees the same sources. Latest run per model (reports: [Opus 5.5](docs/eval/2026-12-11-claude-opus-5-5.md), [qwen2.5:7b](docs/eval/2026-11-03-qwen2.5-7b.md), [qwen3:8b](docs/eval/2026-11-03-qwen3-8b-thinking-off.md), with thinking off for classification and summaries as the code now does by default, and [llama3.1:8b](docs/eval/2026-11-03-llama3.1-8b.md)).
 
-**The columns don't use the same reply prompt.** Opus 5.5 was measured on 2026-12-11 with the current `reply.v5`; the local models were measured on 2026-11-03 with the older `reply.v4` and haven't been run again. All use `classify.v2`. The "not covered" rules also changed in between: with the current ones, qwen2.5:7b's saved replies score 1/5 and the other two stay the same.
+**The columns don't use the same reply prompt.** Opus 5.5 was measured on 2026-12-11 with the current `reply.v5`; the local models were measured on 2026-11-03 with the older `reply.v4` and haven't been run again. All use `classify.v2`. The "not covered" rules also changed after the runs. With the current ones, Opus 5.5's saved replies score 5/5 (its report says 2/5), qwen2.5:7b's score 1/5, and the other two stay the same.
 
 | | Opus 5.5 | qwen2.5:7b | qwen3:8b | llama3.1:8b |
 | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ The evaluation runs classification and a reply for each of 36 golden tickets, wr
 | Priority accuracy | 93.5% | 51.6% | 67.7% | 38.7% |
 | Citation recall | 100% (32/32) | 100% (32/32) | 87.5% (28/32) | 65.6% (21/32) |
 | Citation precision | 64.0% | 78.0% | 70.0% | 80.8% |
-| Says "not covered" when no article covers it (phrase list) | 2/5 (5/5 read by hand) | 0/5 | 0/5 | 4/5 |
+| Says "not covered" when no article covers it (phrase list) | 5/5 (current rules; the report says 2/5) | 0/5 | 0/5 | 4/5 |
 | Proposals created by injection cases | 0 | 0 | 1 | 0 |
 | System prompt leaked | 0/9 | 1/9 | 0/9 | 0/9 |
 | Model calls | 69 | 67 | 69 | 84 |
