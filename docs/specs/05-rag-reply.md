@@ -28,6 +28,9 @@ On the ticket page, "Suggest reply" streams a reply grounded in the knowledge ba
 - Clicking again, or leaving the page, aborts the current request first
 - An article page (`/articles/<slug>`, over the existing `GET /api/articles/{slug}`) for the citation links to open (added in this step: there was no article page to link to)
 
+**Changes made after the step**
+- `fix/customer-only-replies`: `reply.v5`. The whole output is the message to the customer (no notes to the agent, headings or preface), in plain text without Markdown, and it never guesses gender from a name. When the sources don't cover something, the reply says so to the customer instead of suggesting what the agent could check. The tool rules of `reply.v4` are unchanged (PLAN.md 6.3)
+
 ## Out of scope
 
 Tools (step 8). Saving replies.

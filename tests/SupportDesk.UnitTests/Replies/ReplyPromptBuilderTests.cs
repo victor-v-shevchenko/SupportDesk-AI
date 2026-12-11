@@ -48,6 +48,32 @@ public class ReplyPromptBuilderTests
     }
 
     [Fact]
+    public void The_configured_reply_prompt_asks_for_a_plain_text_message_to_the_customer_and_nothing_else()
+    {
+        var system = CurrentReplyTemplate.System;
+
+        Assert.Contains("Your whole output is the message to the customer", system, StringComparison.Ordinal);
+        Assert.Contains("Don't add notes to the agent, headings, a preface", system, StringComparison.Ordinal);
+        Assert.Contains("say so plainly to the customer", system, StringComparison.Ordinal);
+        Assert.Contains("no Markdown", system, StringComparison.Ordinal);
+        Assert.Contains("Never guess anyone's gender from a name", system, StringComparison.Ordinal);
+        // The v4 wording that invited a "Notes for the agent" section
+        Assert.DoesNotContain("suggest what the agent could check", system, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reply_v5_keeps_the_tool_rules_of_v4_word_for_word()
+    {
+        static string ToolRules(string version)
+        {
+            var system = PromptStore.Load(Path.Combine(AppContext.BaseDirectory, "prompts"), "reply", version).System;
+            return system[system.IndexOf("Tools:", StringComparison.Ordinal)..];
+        }
+
+        Assert.Equal(ToolRules("reply.v4"), ToolRules("reply.v5"));
+    }
+
+    [Fact]
     public void A_run_that_offers_both_tools_describes_both()
     {
         var options = new ChatOptions { Tools = [Tool(ReplyTools.LookupOrderStatus), Tool(ReplyTools.ProposeFollowUpTask)] };
