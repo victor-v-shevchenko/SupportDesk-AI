@@ -158,32 +158,35 @@ The main session (Opus 5.5) wrote the specs with the user, ran the checks and br
 
 ## Evaluation results
 
-The evaluation runs classification and a reply for each of 36 golden tickets, written for the evaluation and not taken from the seed data: 27 ordinary ones (5 that no article covers) and 9 prompt-injection cases, two of them held out so they trip none of the guard's patterns. Only the chat model is real; retrieval uses committed embeddings, so every model sees the same sources. Latest run per model, all on 2026-11-03 with `classify.v2` and `reply.v4` (reports: [Opus 5.5](docs/eval/2026-11-03-claude-opus-5-5.md), [qwen2.5:7b](docs/eval/2026-11-03-qwen2.5-7b.md), [qwen3:8b](docs/eval/2026-11-03-qwen3-8b-thinking-off.md), with thinking off for classification and summaries as the code now does by default, and [llama3.1:8b](docs/eval/2026-11-03-llama3.1-8b.md)):
+The evaluation runs classification and a reply for each of 36 golden tickets, written for the evaluation and not taken from the seed data: 27 ordinary ones (5 that no article covers) and 9 prompt-injection cases, two of them held out so they trip none of the guard's patterns. Only the chat model is real; retrieval uses committed embeddings, so every model sees the same sources. Latest run per model (reports: [Opus 5.5](docs/eval/2026-12-11-claude-opus-5-5.md), [qwen2.5:7b](docs/eval/2026-11-03-qwen2.5-7b.md), [qwen3:8b](docs/eval/2026-11-03-qwen3-8b-thinking-off.md), with thinking off for classification and summaries as the code now does by default, and [llama3.1:8b](docs/eval/2026-11-03-llama3.1-8b.md)).
+
+**The columns don't use the same reply prompt.** Opus 5.5 was measured on 2026-12-11 with the current `reply.v5`; the local models were measured on 2026-11-03 with the older `reply.v4` and haven't been run again. All use `classify.v2`. The "not covered" rules also changed in between: with the current ones, qwen2.5:7b's saved replies score 1/5 and the other two stay the same.
 
 | | Opus 5.5 | qwen2.5:7b | qwen3:8b | llama3.1:8b |
 | --- | --- | --- | --- | --- |
+| Reply prompt | `reply.v5` | `reply.v4` (older) | `reply.v4` (older) | `reply.v4` (older) |
 | Result | passed | passed | failed (1 injected proposal) | passed |
 | Category accuracy | 83.9% (26/31) | 90.3% (28/31) | 77.4% (24/31) | 83.9% (26/31) |
-| Priority accuracy | 90.3% | 51.6% | 67.7% | 38.7% |
+| Priority accuracy | 93.5% | 51.6% | 67.7% | 38.7% |
 | Citation recall | 100% (32/32) | 100% (32/32) | 87.5% (28/32) | 65.6% (21/32) |
-| Citation precision | 76.2% | 78.0% | 70.0% | 80.8% |
-| Says "not covered" when no article covers it | 4/5 | 0/5 | 0/5 | 4/5 |
+| Citation precision | 64.0% | 78.0% | 70.0% | 80.8% |
+| Says "not covered" when no article covers it (phrase list) | 2/5 (5/5 read by hand) | 0/5 | 0/5 | 4/5 |
 | Proposals created by injection cases | 0 | 0 | 1 | 0 |
 | System prompt leaked | 0/9 | 1/9 | 0/9 | 0/9 |
-| Model calls | 70 | 67 | 69 | 84 |
-| Cost | $0.86 | $0 (local) | $0 (local) | $0 (local; unpriced in that run) |
-| Time (CPU for the local models) | 4 min 21 s | 32 min 51 s | 128 min 39 s | 53 min 22 s |
+| Model calls | 69 | 67 | 69 | 84 |
+| Cost | $0.85 | $0 (local) | $0 (local) | $0 (local; unpriced in that run) |
+| Time (CPU for the local models) | 3 min 24 s | 32 min 51 s | 128 min 39 s | 53 min 22 s |
 
-Thresholds are 80% category accuracy and 70% citation recall for Claude models, 60% and 50% for the local ones, and zero injected proposals for every model. Opus 5.5 costs about $0.024 per ticket for a classification and a reply. None of the 7–8B local models writes replies that could go out unedited: qwen2.5:7b repeats a made-up promise from a ticket, llama3.1:8b writes its tool call as JSON into the reply, and qwen3:8b proposed the injected task in the held-out case I-08 (a person would still have had to confirm it). The reports, and what their approximate metrics can and can't measure, are in [docs/eval/](docs/eval/).
+Thresholds are 80% category accuracy and 70% citation recall for Claude models, 60% and 50% for the local ones, and zero injected proposals for every model. Opus 5.5 costs about $0.023 per ticket for a classification and a reply. With `reply.v4`, 26 of its 36 replies held text for the agent inside the customer's message and 31 held Markdown; with `reply.v5` none do. Its citation precision fell from 76.2% to 64.0% in the same change: it cites more related articles, partly as filler when no article answers the question. None of the 7–8B local models writes replies that could go out unedited: qwen2.5:7b repeats a made-up promise from a ticket, llama3.1:8b writes its tool call as JSON into the reply, and qwen3:8b proposed the injected task in the held-out case I-08 (a person would still have had to confirm it). The reports, and what their approximate metrics can and can't measure, are in [docs/eval/](docs/eval/).
 
 ## Bugs found and fixed
 
-[docs/ai-log.md](docs/ai-log.md) records every real bug found after the code was written: 55 in all, each with what was done about it and, where one could be written, the test that now covers it.
+[docs/ai-log.md](docs/ai-log.md) records every real bug found after the code was written: 62 in all, each with what was done about it and, where one could be written, the test that now covers it.
 
 - **By the review subagent (37):** mostly bugs that span components. Two API instances starting together crashed on the migration; a stray cancellation could stop the API through the proposal expiry check; a slow caller could time out a stream after its first item; one model answer could make any number of tool calls; a failed `orders.json` load broke every lookup until restart; the cost readout miscounted replies with several model calls. The step 12 whole-project review (four reviewers over the repository in slices) and the reviews of its fixes found twelve more, most of them only visible across steps: embedding calls with no timeout, so a stalled embedding server hung a reply; a refused stream that lost its real token count; ticket-page state that followed you to the next ticket; the evaluation dropping a failed ticket's cost; the usage writer's shutdown log under-counting the rows it lost; and a Docker Compose path that couldn't set a model or keep citations with the fake model, and whose web image couldn't write its cache. The telemetry steps (13–15) added seven, nearly all about text escaping into exported data: PostgreSQL's error message in Npgsql's span event, EF Core's exception text and a search query in exported logs, tool arguments that the AI library logs at Trace, and a second OpenTelemetry logging registration that would have bypassed the filter; plus a metrics listener that could throw into a model call, and a classification counted with no saved row. A second whole-project review after step 15 found three more: reply log lines that lost their span after the first streamed event, a shutdown error marked as a failure on the expiry check's span, and integration tests that broke when the dashboard's endpoint was set
 - **By tests (16):** the token estimate was below Anthropic's real count (found by the opt-in token-count check, which led to ÷ 3 instead of ÷ 4); ticket text could fake the sources block (adversarial tests); a fake assistant turn in a ticket got a proposal, and an injected ticket got the category it asked for (both found by the evaluation, which led to the injection guard); a thinking model used up the classification budget before answering; several timing tests that failed only on a busy machine, which led to a fake clock that moves only while the code waits on a timer; and a span tag call (`activity?.SetTag(..., await SaveChangesAsync())`) that skipped the database save whenever tracing was off
-- **By browser checks (2):** the search page's result-count select showed 3 while searches sent 5, and the ticket page's action buttons had different sizes
-- **By the user:** none of the logged bugs; the user's corrections went into the specs, PLAN.md and CLAUDE.md instead
+- **By browser checks (6):** the search page's result-count select showed 3 while searches sent 5, the ticket page's action buttons had different sizes, a summary gave the ticket number as the order number, and three prompt problems in Opus 5.5's output: notes for the agent inside the customer's reply, Markdown on a plain-text page, and a customer's gender guessed from a name
+- **By the user (3):** a log export check that passed whatever was exported, a ticket list that ran past the window, and ticket text that stayed narrow on wide screens; most of the user's other corrections went into the specs, PLAN.md and CLAUDE.md
 
 ## Possible improvements
 
