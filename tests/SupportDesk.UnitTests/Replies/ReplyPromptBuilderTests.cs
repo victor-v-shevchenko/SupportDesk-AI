@@ -75,6 +75,28 @@ public class ReplyPromptBuilderTests
     }
 
     [Fact]
+    public void Reply_v6_keeps_the_tool_rules_of_v5_word_for_word()
+    {
+        static string ToolRules(string version)
+        {
+            var system = PromptStore.Load(Path.Combine(AppContext.BaseDirectory, "prompts"), "reply", version).System;
+            return system[system.IndexOf("Tools:", StringComparison.Ordinal)..];
+        }
+
+        Assert.Equal(ToolRules("reply.v5"), ToolRules("reply.v6"));
+    }
+
+    [Fact]
+    public void The_configured_reply_prompt_says_to_stop_when_no_source_answers_instead_of_adding_other_facts()
+    {
+        var system = CurrentReplyTemplate.System;
+
+        Assert.Contains("Use a source only for what the customer asked", system, StringComparison.Ordinal);
+        Assert.Contains("If no source answers the question, say so in a sentence or two and stop", system, StringComparison.Ordinal);
+        Assert.Contains("don't add facts from the sources about other topics to fill the reply", system, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_run_that_offers_both_tools_describes_both()
     {
         var options = new ChatOptions { Tools = [Tool(ReplyTools.LookupOrderStatus), Tool(ReplyTools.ProposeFollowUpTask)] };

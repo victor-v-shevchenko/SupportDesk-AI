@@ -460,3 +460,10 @@ Entry format (from CLAUDE.md):
 - What was wrong: 9 of the 10 orders in `seed/orders.json` had a last update later than the ticket asking about them, and all seed dates were fixed, so a follow-up proposed in December was due two months after the order's last event.
 - Fix: the seed files have consistent dates, and they move together to the day the database is first seeded (`fix/seed-dates`).
 - Test: `SeedDataTests.An_order_s_last_update_is_before_the_ticket_about_it`, `SeedingTests.Fresh_database_gets_recent_dates_with_tickets_and_orders_moved_together` and `SeedingTests.Restart_keeps_order_dates_in_step_with_the_tickets_already_stored`.
+
+## 2026-12-11 — Replies to uncovered questions filled up with unrelated facts
+- Step: 5
+- Found by: user (asked why citation precision fell with `reply.v5`)
+- What was wrong: when no article answered the question, `reply.v5` replies said so and then added returns, shipping or contact facts from the sources, so precision fell to 64.0%.
+- Fix: `reply.v6` uses a source only for what the customer asked and stops after saying nothing covers it (`fix/reply-padding`). Precision 88.9% in the 2026-12-11 run, recall still 100%.
+- Test: `ReplyPromptBuilderTests.The_configured_reply_prompt_says_to_stop_when_no_source_answers_instead_of_adding_other_facts`. It covers the prompt text; the evaluation run measures what the model writes.

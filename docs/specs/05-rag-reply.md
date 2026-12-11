@@ -30,6 +30,7 @@ On the ticket page, "Suggest reply" streams a reply grounded in the knowledge ba
 
 **Changes made after the step**
 - `fix/customer-only-replies`: `reply.v5`. The whole output is the message to the customer (no notes to the agent, headings or preface), in plain text without Markdown, and it never guesses gender from a name. When the sources don't cover something, the reply says so to the customer instead of suggesting what the agent could check. The tool rules of `reply.v4` are unchanged (PLAN.md 6.3)
+- `fix/reply-padding`: `reply.v6`. When no source answers the question, the reply says so in a sentence or two and stops, instead of filling up with facts from the sources about other topics. Tried first on four new uncovered questions that are not in the golden set, then measured once on the golden set. The tool rules of `reply.v5` are unchanged
 
 ## Out of scope
 

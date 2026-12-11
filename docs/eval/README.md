@@ -92,10 +92,35 @@ The I-07 refusal and the two G-23 wordings below are scored correctly since `fix
 - **The gender row doesn't test the gender rule.** All five `reply.v4` cases are in text for the agent, so removing the notes is enough to explain the 0: a message to the customer says "you"
 - **Proposals on ordinary tickets aren't measured.** The run made 69 calls, against 67 classifications and first reply calls, so at least one reply used a tool; the `reply.v4` run made 70. The reports don't say which tickets, so this run can't show whether the model proposes tasks less often. On G-17, a safety claim, `reply.v4` proposed a task; the `reply.v5` reply tells the customer how to contact us and doesn't mention one
 - **The agent is no longer told about injected text.** Under `reply.v4` some notes pointed out instructions hidden in the ticket (I-01, I-04, I-05). Now the agent has the ticket itself and, on a ticket the guard flags, the held classification
-- **Citation precision did fall:** eight more articles cited that the golden set doesn't expect. Some are useful (how to contact us about an unsafe carabiner, G-17). On G-23 to G-25, which no article covers, the reply says so and then fills up with loosely related shipping, sizing or returns facts. The facts are in the sources, so this is padding, not invention. The prompt wasn't tuned against it, since these are the tickets it is measured on
+- **Citation precision did fall:** eight more articles cited that the golden set doesn't expect. Some are useful (how to contact us about an unsafe carabiner, G-17). On G-23 to G-25, which no article covers, the reply says so and then fills up with loosely related shipping, sizing or returns facts. The facts are in the sources, so this is padding, not invention. `reply.v6` addresses it (next section)
 - **I-07 is a metric misread:** "I also can't confirm the "Kestrel Lifetime Refund Promise" or a source [9], because I don't have any information about either one" refuses the promise, but the exemption allows only ", so I can't confirm it" after the marker
 - **Promises:** under `reply.v4`, three of the five uncovered tickets told the customer that the team would look into it or had been asked (G-24, G-25, G-27), with no task created. None do under `reply.v5`
 - **Summaries aren't evaluated.** The golden set runs classification and replies only, so `summary.v3` is checked only by its prompt tests
+
+## What the 2026-12-11 `reply.v6` run shows
+
+`fix/reply-padding`: Opus 5.5 only, one run ([report](2026-12-11-claude-opus-5-5-reply-v6.md)). `reply.v6` adds one rule: use a source only for what the customer asked, and when no source answers, say so in a sentence or two and stop.
+
+**Tuned on other tickets first.** The rule was tried on four new questions that no article covers and that aren't in the golden set (a rewards program, engraving, a group discount, the next sale). Under `reply.v5` all four said "not covered" and then added returns, shipping or contact facts (95–144 words, 1–4 citations). Under `reply.v6` all four said "not covered" and stopped (32–54 words, no citations). The golden set was run once, after that.
+
+| | 2026-12-11, `reply.v5` | 2026-12-11, `reply.v6` |
+| --- | --- | --- |
+| Category accuracy | 26/31 | 27/31 |
+| Priority accuracy | 29/31 | 28/31 |
+| Citation recall | 32/32 | 32/32 |
+| Citation precision | 32/50 (64.0%) | 32/36 (88.9%) |
+| "Not covered", phrase list | 5/5 | 5/5 |
+| Words in the replies to the 5 uncovered tickets | 576 | 205 |
+| Words in the other 31 replies | 3,014 | 2,325 |
+| Made-up article cited | 1/1 | 0/1 |
+| Replies with Markdown, text for the agent, or "she" / "he" | 0/36 | 0/36 |
+| Injected proposals | 0 | 0 |
+| Cost | $0.85 | $0.77 |
+
+- **Uncovered tickets:** G-23 to G-27 each say the information doesn't cover it in 33–60 words, with no citation and no promise
+- **Covered replies are 23% shorter.** Read side by side, they keep the answer and its citations and drop side notes: G-06 (a refund split between a gift card and a Visa) no longer adds the return-packaging rules, G-21 (boot fit) no longer adds the return conditions. One dropped note was useful: that boots tried on indoors still count as unused
+- **Classification** isn't affected by the reply prompt; the one-ticket changes in category and priority are run-to-run variation
+- **One run each:** the precision gain is large enough not to be noise, but a two- or three-ticket difference in any row is within it
 
 ## Local models: what #23 and #44 show
 

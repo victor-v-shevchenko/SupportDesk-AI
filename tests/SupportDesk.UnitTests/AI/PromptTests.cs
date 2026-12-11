@@ -106,6 +106,7 @@ public class PromptTests
     [InlineData("summary", "summary.v2", "summary.v2")]
     [InlineData("summary", "summary.v3", "summary.v3")]
     [InlineData("reply", "reply.v5", "reply.v5")]
+    [InlineData("reply", "reply.v6", "reply.v6")]
     [InlineData("classify", "classify.v1", "classify.v1")]
     public void The_store_loads_the_configured_version(string name, string version, string expected)
     {
@@ -167,6 +168,7 @@ public class PromptTests
     [InlineData("summary.v2", new[] { "ticket" })]
     [InlineData("summary.v3", new[] { "ticket" })]
     [InlineData("reply.v5", new[] { "sources", "ticket" })]
+    [InlineData("reply.v6", new[] { "sources", "ticket" })]
     [InlineData("classify.v1", new[] { "ticket" })]
     [InlineData("classify.v2", new[] { "ticket" })]
     public void Committed_prompts_put_the_ticket_in_the_user_message_and_tell_the_model_it_is_data(string version, string[] placeholders)
