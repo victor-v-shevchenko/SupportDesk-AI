@@ -9,12 +9,13 @@ namespace SupportDesk.Data.Seeding;
 
 /// <summary>
 /// Loads <c>seed/</c> into the database. Safe to run on every start: tickets are matched on number and only missing ones
-/// are added (existing tickets are user data and are left alone); articles are matched on slug, added when missing and
-/// updated when the file changed.
+/// are added (existing tickets are user data and are left alone), with their dates moved by <see cref="SeedDateShift"/>;
+/// articles are matched on slug, added when missing and updated when the file changed.
 /// </summary>
 internal sealed partial class SupportDeskSeeder(
     SupportDeskDbContext db,
     IOptions<SeedOptions> options,
+    SeedDateShift dateShift,
     TimeProvider time,
     ILogger<SupportDeskSeeder> logger)
 {
@@ -34,8 +35,9 @@ internal sealed partial class SupportDeskSeeder(
 
     private async Task<int> AddMissingTicketsAsync(IReadOnlyList<SeedTicket> tickets, CancellationToken cancellationToken)
     {
-        var existing = (await db.Tickets.Select(t => t.Number).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
-        var missing = tickets.Where(t => !existing.Contains(t.Number)).ToList();
+        var existing = await db.Tickets.Select(t => new { t.Number, t.CreatedAt }).ToDictionaryAsync(t => t.Number, t => t.CreatedAt, StringComparer.Ordinal, cancellationToken);
+        var shift = dateShift.Value = SeedDateShift.For(tickets, existing, time.GetUtcNow());
+        var missing = tickets.Where(t => !existing.ContainsKey(t.Number)).ToList();
         db.Tickets.AddRange(missing.Select(t => new Ticket
         {
             Number = t.Number,
@@ -44,7 +46,7 @@ internal sealed partial class SupportDeskSeeder(
             CustomerName = t.CustomerName,
             OrderNumber = t.OrderNumber,
             Status = t.Status,
-            CreatedAt = t.CreatedAt,
+            CreatedAt = t.CreatedAt + shift,
         }));
         return missing.Count;
     }

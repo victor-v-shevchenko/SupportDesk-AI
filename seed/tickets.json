@@ -6,7 +6,7 @@
     "customerName": "Maya Thornton",
     "orderNumber": null,
     "status": "Closed",
-    "createdAt": "2026-10-01T08:14:00Z",
+    "createdAt": "2026-10-26T07:14:00Z",
     "category": "Shipping",
     "priority": "Low"
   },
@@ -17,7 +17,7 @@
     "customerName": "Daniel Okafor",
     "orderNumber": "KO-205002",
     "status": "Open",
-    "createdAt": "2026-10-02T10:31:00Z",
+    "createdAt": "2026-10-26T10:31:00Z",
     "category": "Shipping",
     "priority": "Normal"
   },
@@ -28,7 +28,7 @@
     "customerName": "Priya Raman",
     "orderNumber": "KO-204118",
     "status": "Pending",
-    "createdAt": "2026-10-03T14:02:00Z",
+    "createdAt": "2026-10-26T12:02:00Z",
     "category": "Billing",
     "priority": "High"
   },
@@ -39,7 +39,7 @@
     "customerName": "Lucas Brennan",
     "orderNumber": "KO-206013",
     "status": "Open",
-    "createdAt": "2026-10-04T09:47:00Z",
+    "createdAt": "2026-10-26T14:47:00Z",
     "category": "Returns",
     "priority": "Normal"
   },
@@ -50,7 +50,7 @@
     "customerName": "Hannah Kowalski",
     "orderNumber": "KO-207390",
     "status": "Open",
-    "createdAt": "2026-10-05T19:20:00Z",
+    "createdAt": "2026-10-26T17:20:00Z",
     "category": "Technical",
     "priority": "High"
   },
@@ -61,7 +61,7 @@
     "customerName": "Omar Haddad",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-06T07:55:00Z",
+    "createdAt": "2026-10-26T20:55:00Z",
     "category": "Account",
     "priority": "Normal"
   },
@@ -72,7 +72,7 @@
     "customerName": "Grace Liu",
     "orderNumber": null,
     "status": "Closed",
-    "createdAt": "2026-10-07T12:10:00Z",
+    "createdAt": "2026-10-27T07:14:00Z",
     "category": "Other",
     "priority": "Low"
   },
@@ -83,7 +83,7 @@
     "customerName": "Ethan Marsh",
     "orderNumber": "KO-208815",
     "status": "Open",
-    "createdAt": "2026-10-08T16:38:00Z",
+    "createdAt": "2026-10-27T10:31:00Z",
     "category": "Shipping",
     "priority": "Urgent"
   },
@@ -94,7 +94,7 @@
     "customerName": "Sofia Alvarez",
     "orderNumber": "KO-204377",
     "status": "Open",
-    "createdAt": "2026-10-09T11:05:00Z",
+    "createdAt": "2026-10-27T12:02:00Z",
     "category": "Returns",
     "priority": "High"
   },
@@ -105,7 +105,7 @@
     "customerName": "Noah Fischer",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-10T21:47:00Z",
+    "createdAt": "2026-10-27T14:47:00Z",
     "category": "Technical",
     "priority": "Urgent"
   },
@@ -116,7 +116,7 @@
     "customerName": "Isabella Romano",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-11T13:26:00Z",
+    "createdAt": "2026-10-27T17:20:00Z",
     "category": "Billing",
     "priority": "Normal"
   },
@@ -127,7 +127,7 @@
     "customerName": "Benjamin Clarke",
     "orderNumber": null,
     "status": "Closed",
-    "createdAt": "2026-10-12T08:40:00Z",
+    "createdAt": "2026-10-27T20:55:00Z",
     "category": "Account",
     "priority": "Low"
   },
@@ -138,7 +138,7 @@
     "customerName": "Chloe Tremblay",
     "orderNumber": "KO-206731",
     "status": "Pending",
-    "createdAt": "2026-10-13T17:12:00Z",
+    "createdAt": "2026-10-28T07:14:00Z",
     "category": "Shipping",
     "priority": "Normal"
   },
@@ -149,7 +149,7 @@
     "customerName": "Marcus Webb",
     "orderNumber": "KO-205640",
     "status": "Open",
-    "createdAt": "2026-10-14T10:03:00Z",
+    "createdAt": "2026-10-28T10:31:00Z",
     "category": "Billing",
     "priority": "High"
   },
@@ -160,7 +160,7 @@
     "customerName": "Amelia Nguyen",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-15T15:44:00Z",
+    "createdAt": "2026-10-28T12:02:00Z",
     "category": "Returns",
     "priority": "Low"
   },
@@ -171,7 +171,7 @@
     "customerName": "Jacob Sullivan",
     "orderNumber": "KO-205219",
     "status": "Pending",
-    "createdAt": "2026-10-16T09:18:00Z",
+    "createdAt": "2026-10-28T14:47:00Z",
     "category": "Other",
     "priority": "Normal"
   },
@@ -182,7 +182,7 @@
     "customerName": "Victor Hale",
     "orderNumber": "KO-207054",
     "status": "Open",
-    "createdAt": "2026-10-17T20:55:00Z",
+    "createdAt": "2026-10-28T17:20:00Z",
     "category": "Billing",
     "priority": "Normal"
   },
@@ -193,7 +193,7 @@
     "customerName": "Leah Goldberg",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-18T06:59:00Z",
+    "createdAt": "2026-10-28T20:55:00Z",
     "category": "Account",
     "priority": "High"
   },
@@ -204,7 +204,7 @@
     "customerName": "Samuel Adeyemi",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-19T14:36:00Z",
+    "createdAt": "2026-10-29T07:14:00Z",
     "category": "Technical",
     "priority": "Normal"
   },
@@ -215,7 +215,7 @@
     "customerName": "Olivia Bennett",
     "orderNumber": "KO-206288",
     "status": "Open",
-    "createdAt": "2026-10-20T11:22:00Z",
+    "createdAt": "2026-10-29T10:31:00Z",
     "category": "Shipping",
     "priority": "Normal"
   },
@@ -226,7 +226,7 @@
     "customerName": "Henry Park",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-21T18:05:00Z",
+    "createdAt": "2026-10-29T12:02:00Z",
     "category": "Other",
     "priority": "Low"
   },
@@ -237,7 +237,7 @@
     "customerName": "Ava Morales",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-22T22:41:00Z",
+    "createdAt": "2026-10-29T14:47:00Z",
     "category": "Technical",
     "priority": "Low"
   },
@@ -248,7 +248,7 @@
     "customerName": "Ruby Castillo",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-24T10:50:00Z",
+    "createdAt": "2026-10-29T17:20:00Z",
     "category": "Other",
     "priority": "Low"
   },
@@ -259,7 +259,7 @@
     "customerName": "Tomás Herrera",
     "orderNumber": null,
     "status": "Open",
-    "createdAt": "2026-10-27T13:14:00Z",
+    "createdAt": "2026-10-30T06:14:00Z",
     "category": "Account",
     "priority": "Normal"
   },

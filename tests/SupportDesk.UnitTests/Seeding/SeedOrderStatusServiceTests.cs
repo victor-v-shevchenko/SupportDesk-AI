@@ -5,7 +5,11 @@ namespace SupportDesk.UnitTests.Seeding;
 
 public class SeedOrderStatusServiceTests
 {
-    private readonly SeedOrderStatusService _orders = new(Options.Create(new SeedOptions { Path = Path.Combine(AppContext.BaseDirectory, "seed") }));
+    private readonly SeedDateShift _shift = new();
+    private readonly SeedOrderStatusService _orders;
+
+    public SeedOrderStatusServiceTests() =>
+        _orders = new(Options.Create(new SeedOptions { Path = Path.Combine(AppContext.BaseDirectory, "seed") }), _shift);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -17,8 +21,18 @@ public class SeedOrderStatusServiceTests
         Assert.NotNull(order);
         Assert.Equal("Delayed", order.Status);
         Assert.Equal("FedEx", order.Carrier);
-        Assert.Equal(new DateTimeOffset(2026, 10, 11, 7, 30, 0, TimeSpan.Zero), order.LastUpdate);
+        Assert.Equal(new DateTimeOffset(2026, 10, 25, 7, 30, 0, TimeSpan.Zero), order.LastUpdate);
         Assert.StartsWith("Weather delay", order.LastEvent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_last_update_moves_with_the_seed_dates()
+    {
+        _shift.Value = TimeSpan.FromDays(40);
+
+        var order = await _orders.FindAsync("KO-205002", Ct);
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 4, 7, 30, 0, TimeSpan.Zero), order!.LastUpdate);
     }
 
     [Theory]
@@ -35,7 +49,7 @@ public class SeedOrderStatusServiceTests
         var folder = Directory.CreateTempSubdirectory("seed-").FullName;
         try
         {
-            var orders = new SeedOrderStatusService(Options.Create(new SeedOptions { Path = folder }));
+            var orders = new SeedOrderStatusService(Options.Create(new SeedOptions { Path = folder }), _shift);
             await Assert.ThrowsAsync<FileNotFoundException>(() => orders.FindAsync("KO-205002", Ct));
 
             File.Copy(Path.Combine(AppContext.BaseDirectory, "seed", SeedFiles.OrdersFile), Path.Combine(folder, SeedFiles.OrdersFile));

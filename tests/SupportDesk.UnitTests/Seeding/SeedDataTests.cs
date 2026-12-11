@@ -73,6 +73,25 @@ public partial class SeedDataTests
     }
 
     [Fact]
+    public async Task An_order_s_last_update_is_before_the_ticket_about_it()
+    {
+        var tickets = await SeedFiles.ReadTicketsAsync(SeedPath, Ct);
+        var orders = (await SeedFiles.ReadOrdersAsync(SeedPath, Ct)).ToDictionary(o => o.OrderNumber, StringComparer.Ordinal);
+
+        Assert.All(tickets.Where(t => t.OrderNumber is not null && orders.ContainsKey(t.OrderNumber)), t =>
+            Assert.True(orders[t.OrderNumber!].LastUpdate < t.CreatedAt, $"{t.OrderNumber} was updated after {t.Number} was written."));
+    }
+
+    [Fact]
+    public async Task Tickets_are_in_number_order_and_span_less_than_a_week()
+    {
+        var tickets = await SeedFiles.ReadTicketsAsync(SeedPath, Ct);
+
+        Assert.Equal(tickets.OrderBy(t => t.CreatedAt).Select(t => t.Number), tickets.Select(t => t.Number).Order(StringComparer.Ordinal));
+        Assert.True(tickets.Max(t => t.CreatedAt) - tickets.Min(t => t.CreatedAt) < TimeSpan.FromDays(7));
+    }
+
+    [Fact]
     public async Task Twelve_articles_each_with_front_matter_matching_the_file_and_two_sections()
     {
         var files = Directory.GetFiles(Path.Combine(SeedPath, SeedFiles.ArticlesFolder), "*.md");
