@@ -13,10 +13,14 @@ public sealed class SeedDateShift
     /// <summary>
     /// The shift for <paramref name="tickets"/>. A database that already has one of them keeps the shift it was seeded with,
     /// so orders and tickets added later stay in step with the stored ones. A new database gets whole days, which keeps the
-    /// times of day and puts the newest ticket within the last 24 hours.
+    /// times of day and puts the newest ticket within the last 24 hours. The stored shift is worked out against the dates in
+    /// the file, so editing those dates moves the orders of databases seeded earlier.
     /// </summary>
-    internal static TimeSpan For(IReadOnlyList<SeedTicket> tickets, IReadOnlyDictionary<string, DateTimeOffset> storedDates, DateTimeOffset now)
+    public static TimeSpan For(IReadOnlyList<SeedTicket> tickets, IReadOnlyDictionary<string, DateTimeOffset> storedDates, DateTimeOffset now)
     {
+        ArgumentNullException.ThrowIfNull(tickets);
+        ArgumentNullException.ThrowIfNull(storedDates);
+
         if (tickets.Count == 0)
         {
             return TimeSpan.Zero;
