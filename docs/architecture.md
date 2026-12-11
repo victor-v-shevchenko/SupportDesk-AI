@@ -96,15 +96,18 @@ sequenceDiagram
     Reply->>Pipe: stream the prompt with the tools
     Pipe->>Model: model call
     Model-->>Pipe: tool call: lookup_order_status
-    Pipe->>DB: read the order, return the result as data
+    Pipe->>Pipe: look up the order (seed/orders.json), return the result as data
     Pipe->>Model: model call with the tool result
+    Model-->>Pipe: tool call: propose_follow_up_task
+    Pipe->>DB: save or update the proposal
+    Pipe->>Model: model call with the proposal's ID
     Model-->>Pipe: streamed text
     Pipe-->>UI: SSE token and tool_call events
     Reply->>Reply: check the [n] markers against the sources
     Reply-->>UI: citations, usage, done
     Agent->>UI: Confirm a proposed follow-up
     UI->>API: POST /api/follow-ups/{id}/confirm
-    API->>DB: create the task (idempotent)
+    API->>DB: create the task from the proposal (idempotent)
 ```
 
 Every model call in that flow also writes one `ModelCalls` row (tokens, cost, latency, outcome) through a queue that a background service drains, so logging never slows the stream ([PLAN.md 6.6](../PLAN.md#66-usage-and-cost)).

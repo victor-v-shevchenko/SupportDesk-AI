@@ -68,7 +68,7 @@ The reviewer is meant to run on a different model from the one that wrote the co
 | 14. [OpenTelemetry metrics](specs/14-metrics.md) | Opus 5.5 (main session) | Opus 5.5 (same model) |
 | 15. [OpenTelemetry structured logs](specs/15-logs.md) | Sonnet 5.5 (`implementer`), with later fixes by Opus 5.5 (main session) | Opus 5.5 |
 | 16. [Request limits, follow-up telemetry and license](specs/16-request-limits.md) (fix) | Sonnet 5.5 (`implementer`) | Opus 5.5 |
-| `fix/` branches from #17 to #78 | Sonnet 5.5 (`implementer`) | Opus 5.5 |
+| `fix/` branches, pull requests #17 to #78 | Sonnet 5.5 (`implementer`) | Opus 5.5 |
 | Exception: #72 (ticket number label) | Opus 5.5 (main session) | Sonnet 5.5 (the `reviewer` instructions run on Sonnet, as its pull request records) |
 | Exceptions: #77 and #79 (docs only: a PLAN.md note, the screenshot) | Opus 5.5 (main session) | No reviewer run, as their pull requests say |
 | 17. [Portfolio documentation](specs/17-portfolio-docs.md) (fix) | Opus 5.5 (main session) | Sonnet 5.5 (the `reviewer` instructions run on Sonnet) |

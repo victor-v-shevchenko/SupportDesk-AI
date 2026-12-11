@@ -37,12 +37,12 @@ It is an independent portfolio project, built step by step with Claude Code unde
 | --- | --- | --- | --- |
 | Four provider SDKs, each with its own errors, options and retry behaviour | One `IChatClient` middleware chain for every model call; provider SDKs are referenced only in the composition root, and a test fails if the middleware order changes | Safeguards are written once and apply to every feature and provider | [Pipeline](docs/architecture.md#one-pipeline-for-every-model-call) |
 | A streamed reply can fail inside a `200` response, after the user has seen text | Retries in middleware, allowed only until the first streamed item; first-item, gap and total timeouts on an injectable clock | A retry never shows text from a failed attempt, and timeout tests run on a fake clock | [Retries](docs/architecture.md#why-retries-live-in-middleware) |
-| A long ticket, a tool loop or a script can run up the bill | A per-call input estimate checked before sending, per-feature output limits, a per-request token cap across tool rounds, an app-wide rate limit and a daily spending limit | Cost is bounded per call, per request and per day, and a refused call never reaches the provider | [Budget](docs/architecture.md#token-budget-and-request-limits) |
+| A long ticket, a tool loop or a script can run up the bill | A per-call input estimate checked before sending, per-feature output limits, a per-request token cap across tool rounds, an app-wide rate limit and a daily spending limit | Cost is bounded per call and per request, with a soft app-wide daily limit, and a refused call never reaches the provider | [Budget](docs/architecture.md#token-budget-and-request-limits) |
 | Ticket text can try to instruct the model | Ticket text only inside escaped `<ticket>` tags, never in the system prompt; an injection guard removes the proposal tool and holds classification for a person when it finds signals | Injected text has less to steer, and the evaluation measures what gets through | [Injection](docs/architecture.md#prompt-injection-defenses) |
-| A model that can write data can be tricked into writing | The model only *proposes* a task; a normal endpoint creates it when a person confirms; proposals expire after 24 hours | No write happens without a person, whatever the model does | [Proposals](docs/architecture.md#proposals-not-actions) |
+| A model that can write data can be tricked into writing | The model only *proposes* a task; a normal endpoint creates it when a person confirms; proposals expire after 24 hours | No task is created without a person, whatever the model does | [Proposals](docs/architecture.md#proposals-not-actions) |
 | Models invent sources | Retrieved chunks are numbered `[1]`…`[N]`; after the stream, markers are checked against them and unknown ones are reported as removed | Every link the agent sees points to an article the model was given | [Citations](docs/architecture.md#streaming-and-citations) |
 | Tests that call a real model are slow, costly and flaky | A scripted fake provider, committed embedding vectors and a fake clock; CI never calls a model API | Deterministic CI; real models are measured separately by the evaluation | [Testing](docs/testing.md) |
-| A failed or expensive reply is hard to explain afterwards | OpenTelemetry traces from HTTP request to SQL, metrics for calls, tokens, cost and guard hits, and structured logs linked to traces, with ticket and prompt text kept out | One trace explains a reply without exposing customer data | [Telemetry](docs/architecture.md#telemetry) |
+| A failed or expensive reply is hard to explain afterwards | OpenTelemetry traces from HTTP request to SQL, metrics for calls, tokens, cost and guard hits, and structured logs linked to traces, with ticket and prompt text kept out | One trace explains a reply, with ticket and prompt text kept out of it | [Telemetry](docs/architecture.md#telemetry) |
 
 ## Architecture
 
@@ -53,10 +53,11 @@ flowchart LR
     SVC --> RET["Retrieval"]
     SVC --> PIPE["Shared LLM pipeline<br/>request cap, tool loop, tracing,<br/>budget, usage, retries,<br/>error mapping"]
     PIPE -- "tool calls" --> TOOLS["Tools<br/>order lookup,<br/>follow-up proposal"]
+    TOOLS -- "order lookup" --> ORDERS["seed/orders.json<br/>(fictional orders)"]
     PIPE --> CHAT["Chat adapters<br/>Anthropic, OpenAI,<br/>Ollama, Fake"]
     RET --> EMB["Embedding adapters<br/>Ollama, OpenAI,<br/>Voyage, Fake"]
     RET --> DB[("PostgreSQL<br/>+ pgvector")]
-    TOOLS --> DB
+    TOOLS -- "proposals" --> DB
     SVC --> DB
     PIPE -. "ModelCalls rows<br/>(background writer)" .-> DB
     API -. "OTLP traces,<br/>metrics, logs" .-> OTEL["Aspire dashboard<br/>(optional)"]
@@ -85,7 +86,7 @@ cd SupportDesk-AI
 cp .env.example .env    # then set POSTGRES_PASSWORD to any value
 ```
 
-In `.env`, also set:
+In `.env`, change these three lines:
 
 ```bash
 AI_CHAT_PROVIDER=Fake
@@ -131,7 +132,7 @@ Deterministic tests run in CI on every push and never call a model or embedding 
 The project was built with Claude Code, one written spec at a time. The engineer owns the brief, the architecture decisions and every merge; the agents implement and review inside rules written down before the code.
 
 ```mermaid
-flowchart LR
+flowchart TD
     H["Engineer<br/>brief, design,<br/>decisions"] --> S["Spec per step<br/>acceptance criteria"]
     S --> I["Implementer agent<br/>code and tests<br/>on a branch"]
     I --> C{"Checks<br/>build, tests,<br/>lint, e2e"}
@@ -144,7 +145,7 @@ flowchart LR
 ```
 
 - **Written requirements first:** [SupportDesk-AI.md](SupportDesk-AI.md) is the brief, [PLAN.md](PLAN.md) the design, [docs/specs/](docs/specs/) one spec per step with acceptance criteria, and [CLAUDE.md](CLAUDE.md) the working rules (branches, checks, security, review)
-- **Separate agents:** the main session (Claude Code on Opus 5.5) writes specs with the engineer, delegates, runs browser checks and opens pull requests. It implemented steps 1 to 7 itself; from step 8, Sonnet 5.5 subagents did, later the dedicated [`implementer`](.claude/agents/implementer.md), which writes code and tests but can't push or merge. The [`reviewer`](.claude/agents/reviewer.md) is read-only and sees only the spec, the rules and the diff
+- **Separate agents:** the main session (Claude Code on Opus 5.5) writes specs with the engineer, delegates, runs browser checks and opens pull requests. Opus 5.5 implemented steps 1 to 7 (5 to 7 through subagents); from step 8, Sonnet 5.5 subagents did, later the dedicated [`implementer`](.claude/agents/implementer.md), which writes code and tests but can't push or merge. The [`reviewer`](.claude/agents/reviewer.md) is read-only and sees only the spec, the rules and the diff
 - **A different model reviews:** Sonnet 5.5 reviewed Opus's steps 1 to 7, and Opus 5.5 reviewed Sonnet's work from step 8. The exceptions are recorded: steps 13 and 14 and the Opus fixes in step 15 were reviewed by the model that wrote them, and two documentation-only pull requests had no review. The full table is in [docs/ai-engineering.md](docs/ai-engineering.md#who-implemented-and-reviewed-each-step)
 - **Every real bug gets a failing test, a fix and a log entry.** [docs/ai-log.md](docs/ai-log.md) holds 66 as of 2026-12-11: 37 found by the review subagent, 16 by tests, 8 by browser checks and 5 by the engineer
 - **The engineer merges.** From step 2 on, Claude Code opened every pull request and the engineer merged each one; paid evaluation runs need the engineer's approval first
@@ -174,7 +175,7 @@ More, including what the bug log shows: [docs/ai-engineering.md](docs/ai-enginee
 
 **Known limitations:**
 - **No authentication,** so the rate and spending limits apply to the whole app, not per user
-- **Not production-hosted:** migrations and seeding run only in Development, and the web image is the Angular dev server
+- **Not production-hosted:** migrations and seeding run only in Development, and the web image is the Angular dev server (see possible improvements below)
 - **The evaluation is approximate:** reply quality, "not covered" and the system-prompt leak are measured with phrase lists and word overlap; each result is one run on 36 tickets
 - **The injection guard matches how injected text is formatted, not what it means,** so a plainly worded request gets through; the proposal-and-confirm pattern is what stops it from writing data
 - **Prompt rules aren't enforced in code:** a model can still add notes or Markdown to a reply, and the agent reviewing the draft is the safeguard
