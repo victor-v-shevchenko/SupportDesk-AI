@@ -6,6 +6,7 @@ import { ProposalCard } from './proposal-card';
 /**
  * The ticket's follow-ups (PLAN.md 10): the tasks agents confirmed, and the proposals still waiting for a decision,
  * which can be confirmed here too. Proposals that were confirmed or expired aren't repeated: a confirmed one is its task.
+ * Neither is one the suggested reply on the page shows with its own Confirm button.
  */
 @Component({
   selector: 'app-follow-ups',
@@ -22,7 +23,7 @@ import { ProposalCard } from './proposal-card';
       </div>
     } @else if (followUps.hasValue()) {
       @if (tasks().length === 0 && pending().length === 0) {
-        <p class="empty">No follow-ups yet.</p>
+        <p class="empty">{{ pendingInReply() ? 'A proposed follow-up is waiting in the suggested reply above.' : 'No follow-ups yet.' }}</p>
       }
       @if (tasks().length > 0) {
         <ul class="tasks">
@@ -58,10 +59,14 @@ import { ProposalCard } from './proposal-card';
 })
 export class FollowUpsList {
   readonly ticketId = input.required<number>();
+  /** IDs of the proposals the suggested reply shows now, which are left out here. */
+  readonly shownInReply = input<readonly string[]>([]);
 
   protected readonly followUps = inject(FollowUpsService).list(this.ticketId);
   protected readonly tasks = computed(() => this.followUps.value()?.tasks ?? []);
-  protected readonly pending = computed(() => this.followUps.value()?.proposals.filter((p) => p.status === 'Pending') ?? []);
+  private readonly allPending = computed(() => this.followUps.value()?.proposals.filter((p) => p.status === 'Pending') ?? []);
+  protected readonly pending = computed(() => this.allPending().filter((p) => !this.shownInReply().includes(p.id)));
+  protected readonly pendingInReply = computed(() => this.allPending().length > this.pending().length);
 
   /** Called when a reply proposed something or a proposal was confirmed elsewhere on the page. */
   reload(): void {

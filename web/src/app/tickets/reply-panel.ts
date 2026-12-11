@@ -132,6 +132,8 @@ export class ReplyPanel {
   protected readonly status = signal<ReplyStatus>('idle');
   protected readonly text = signal('');
   protected readonly toolCalls = signal<ToolCall[]>([]);
+  /** The proposals shown here, so the page's follow-ups list doesn't show them a second time. */
+  readonly shownProposals = computed(() => this.toolCalls().flatMap((c) => (c.name === 'propose_follow_up_task' ? [c.proposal.id] : [])));
   protected readonly citations = signal<Citation[] | undefined>(undefined);
   protected readonly usage = signal<ReplyUsage | undefined>(undefined);
   protected readonly errorMessage = signal('');

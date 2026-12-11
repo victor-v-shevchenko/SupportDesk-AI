@@ -151,12 +151,16 @@ test('the proposal card is operable by keyboard', async ({ page, request }) => {
   await page.getByRole('button', { name: 'Suggest reply' }).click();
   const confirm = page.getByRole('region', { name: 'Suggested reply' }).getByRole('button', { name: 'Confirm' });
   await expect(confirm).toBeVisible();
+  // The follow-ups list has the same proposal, but points to the reply instead of showing a second card
+  await expect(page.getByRole('region', { name: 'Follow-ups' })).toContainText('waiting in the suggested reply');
+  await expect(page.getByRole('button', { name: 'Confirm' })).toHaveCount(1);
   await expectAccessible(page);
 
   await confirm.focus();
   await expect(confirm).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status').filter({ hasText: 'Task created.' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Follow-ups' }).getByRole('listitem')).toContainText(task.title);
 });
 
 test('the knowledge base is accessible by keyboard and every control is named', async ({ page }) => {

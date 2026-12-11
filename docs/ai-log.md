@@ -425,3 +425,10 @@ Entry format (from CLAUDE.md):
 - What was wrong: `TicketPromptFormatter` labelled the ticket number just `Number:` and left the order line out when the ticket had no order, while the summary prompt asks for the order number, so the summary said "Order number: T-1015".
 - Fix: the label is `Ticket number:`, and a ticket with no order says `Order number: none` (`fix/ticket-number-label`).
 - Test: `TicketPromptFormatterTests.Labels_the_ticket_number_and_says_none_when_there_is_no_order_number`. It covers the prompt text, not what a model writes.
+
+## 2026-12-11 — A proposed follow-up was shown twice
+- Step: 8
+- Found by: browser check (Claude Code, portfolio captures of T-1002)
+- What was wrong: a new proposal appeared in the suggested reply and again under Follow-ups, each with its own Confirm button, which read as two tasks.
+- Fix: the follow-ups list leaves out a pending proposal while the reply shows it (`fix/proposal-shown-once`).
+- Test: `leaves out a pending proposal the reply above shows, and brings it back when the reply no longer does` (`follow-ups.spec.ts`), and the one-Confirm check in `the proposal card is operable by keyboard` (e2e `accessibility.spec.ts`).

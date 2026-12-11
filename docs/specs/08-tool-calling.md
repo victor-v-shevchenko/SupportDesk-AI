@@ -27,7 +27,7 @@ While writing a reply, the model can look up an order's status and propose a fol
 
 **Streaming and UI**
 - `tool_call` events in the reply stream, sent after the tool runs
-- Reply panel: an order status card for lookups; a proposal card with title, notes, due date and a Confirm button; a follow-ups list on the ticket page
+- Reply panel: an order status card for lookups; a proposal card with title, notes, due date and a Confirm button; a follow-ups list on the ticket page (a proposal the reply panel shows isn't repeated there, changed in `fix/proposal-shown-once`)
 - The prompt tells the model when to use each tool, and to propose a task only when the customer is waiting on something
 
 ## Changes made during the step

@@ -75,6 +75,33 @@ describe('FollowUpsList', () => {
     expect((await settle(fixture)).querySelector('.empty')).not.toBeNull();
   });
 
+  it('leaves out a pending proposal the reply above shows, and brings it back when the reply no longer does', async () => {
+    const fixture = create();
+    fixture.componentRef.setInput('shownInReply', ['p2']);
+    http.expectOne('/api/tickets/8/follow-ups').flush({ ...list, tasks: [] });
+    let el = await settle(fixture);
+
+    expect(el.querySelector('app-proposal-card')).toBeNull();
+    expect(el.querySelector('.empty')?.textContent).toContain('waiting in the suggested reply');
+
+    fixture.componentRef.setInput('shownInReply', []);
+    el = await settle(fixture);
+
+    expect(el.querySelector('app-proposal-card')?.textContent).toContain('Call the customer back');
+    expect(el.querySelector('.empty')).toBeNull();
+  });
+
+  it('still lists other proposals and tasks while the reply shows one', async () => {
+    const fixture = create();
+    fixture.componentRef.setInput('shownInReply', ['p9']);
+    http.expectOne('/api/tickets/8/follow-ups').flush(list);
+    const el = await settle(fixture);
+
+    expect(el.querySelectorAll('.tasks li')).toHaveLength(1);
+    expect(el.querySelectorAll('app-proposal-card')).toHaveLength(1);
+    expect(el.querySelector('.empty')).toBeNull();
+  });
+
   it('confirming a pending proposal here reloads the list, which then shows the task', async () => {
     const fixture = create();
     http.expectOne('/api/tickets/8/follow-ups').flush(list);
