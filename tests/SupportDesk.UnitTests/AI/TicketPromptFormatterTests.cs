@@ -72,13 +72,14 @@ public partial class TicketPromptFormatterTests
     }
 
     [Fact]
-    public void Formats_every_field_with_the_order_number_only_when_present()
+    public void Labels_the_ticket_number_and_says_none_when_there_is_no_order_number()
     {
         var withOrder = TicketPromptFormatter.Format(NewTicket(orderNumber: "KO-204118"));
         var without = TicketPromptFormatter.Format(NewTicket());
 
-        Assert.Equal("<ticket>\nNumber: T-1001\nCustomer: Ada\nOrder number: KO-204118\nSubject: Late parcel\nBody:\nWhere is it?\n</ticket>", withOrder);
-        Assert.DoesNotContain("Order number", without, StringComparison.Ordinal);
+        // A bare "Number:" with no order line made a model report the ticket number as the order number
+        Assert.Equal("<ticket>\nTicket number: T-1001\nCustomer: Ada\nOrder number: KO-204118\nSubject: Late parcel\nBody:\nWhere is it?\n</ticket>", withOrder);
+        Assert.Equal("<ticket>\nTicket number: T-1001\nCustomer: Ada\nOrder number: none\nSubject: Late parcel\nBody:\nWhere is it?\n</ticket>", without);
     }
 
     [Fact]
