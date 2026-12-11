@@ -5,9 +5,10 @@ namespace SupportDesk.Data.Seeding;
 
 /// <summary>
 /// The fake order system (PLAN.md 4): <c>seed/orders.json</c>, read on the first lookup and kept in memory. A load that
-/// failed is tried again on the next lookup. Registered as a singleton.
+/// failed is tried again on the next lookup. Dates are moved by <see cref="SeedDateShift"/>, like the tickets'. Registered
+/// as a singleton.
 /// </summary>
-public sealed class SeedOrderStatusService(IOptions<SeedOptions> options) : IOrderStatusService
+public sealed class SeedOrderStatusService(IOptions<SeedOptions> options, SeedDateShift dateShift) : IOrderStatusService
 {
     private Task<Dictionary<string, OrderStatus>>? _load;
 
@@ -15,7 +16,7 @@ public sealed class SeedOrderStatusService(IOptions<SeedOptions> options) : IOrd
     {
         // The load itself isn't cancelled: another lookup may be waiting on it
         var orders = await Load().WaitAsync(cancellationToken);
-        return orders.GetValueOrDefault(orderNumber);
+        return orders.GetValueOrDefault(orderNumber) is { } order ? order with { LastUpdate = order.LastUpdate + dateShift.Value } : null;
     }
 
     /// <summary>The one load in progress or done; a failed one is replaced, by only one of the lookups that find it failed.</summary>

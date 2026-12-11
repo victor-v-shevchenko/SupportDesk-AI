@@ -454,6 +454,13 @@ Entry format (from CLAUDE.md):
 - Fix: both wordings are in the list, and ", so I/we can't tell, say or confirm" no longer rejects a match (`fix/not-covered-phrases`).
 - Test: `EvalMetricsTests.Not_covered_is_a_phrase_match_that_refers_to_the_sources` has the three wordings, and ones that must still not count (", so I can't refund you", "doesn't include your order number").
 
+## 2026-12-11 — Order updates were dated after the tickets about them
+- Step: 2
+- Found by: browser check (Claude Code, portfolio captures of T-1002)
+- What was wrong: 9 of the 10 orders in `seed/orders.json` had a last update later than the ticket asking about them, and all seed dates were fixed, so a follow-up proposed in December was due two months after the order's last event.
+- Fix: the seed files have consistent dates, and they move together to the day the database is first seeded (`fix/seed-dates`).
+- Test: `SeedDataTests.An_order_s_last_update_is_before_the_ticket_about_it`, `SeedingTests.Fresh_database_gets_recent_dates_with_tickets_and_orders_moved_together` and `SeedingTests.Restart_keeps_order_dates_in_step_with_the_tickets_already_stored`.
+
 ## 2026-12-11 — A proposed follow-up was shown twice
 - Step: 8
 - Found by: browser check (Claude Code, portfolio captures of T-1002)
