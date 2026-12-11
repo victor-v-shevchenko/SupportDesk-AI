@@ -56,6 +56,7 @@ public class ReplyPromptBuilderTests
         Assert.Contains("Don't add notes to the agent, headings, a preface", system, StringComparison.Ordinal);
         Assert.Contains("say so plainly to the customer", system, StringComparison.Ordinal);
         Assert.Contains("no Markdown", system, StringComparison.Ordinal);
+        Assert.Contains("Keep the source numbers in square brackets", system, StringComparison.Ordinal);
         Assert.Contains("Never guess anyone's gender from a name", system, StringComparison.Ordinal);
         // The v4 wording that invited a "Notes for the agent" section
         Assert.DoesNotContain("suggest what the agent could check", system, StringComparison.Ordinal);
