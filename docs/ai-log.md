@@ -425,3 +425,10 @@ Entry format (from CLAUDE.md):
 - What was wrong: `TicketPromptFormatter` labelled the ticket number just `Number:` and left the order line out when the ticket had no order, while the summary prompt asks for the order number, so the summary said "Order number: T-1015".
 - Fix: the label is `Ticket number:`, and a ticket with no order says `Order number: none` (`fix/ticket-number-label`).
 - Test: `TicketPromptFormatterTests.Labels_the_ticket_number_and_says_none_when_there_is_no_order_number`. It covers the prompt text, not what a model writes.
+
+## 2026-12-11 — Order updates were dated after the tickets about them
+- Step: 2
+- Found by: browser check (Claude Code, portfolio captures of T-1002)
+- What was wrong: 9 of the 10 orders in `seed/orders.json` had a last update later than the ticket asking about them, and all seed dates were fixed, so a follow-up proposed in December was due two months after the order's last event.
+- Fix: the seed files have consistent dates, and they move together to the day the database is first seeded (`fix/seed-dates`).
+- Test: `SeedDataTests.An_order_s_last_update_is_before_the_ticket_about_it`, `SeedingTests.Fresh_database_gets_recent_dates_with_tickets_and_orders_moved_together` and `SeedingTests.Restart_keeps_order_dates_in_step_with_the_tickets_already_stored`.

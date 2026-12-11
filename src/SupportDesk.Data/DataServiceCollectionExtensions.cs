@@ -47,6 +47,7 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<IModelCallRepository, ModelCallRepository>();
         services.AddScoped<IArticleChunkStore, ArticleChunkStore>();
         services.AddScoped<IFollowUpRepository, FollowUpRepository>();
+        services.AddSingleton<SeedDateShift>();
         services.AddSingleton<IOrderStatusService, SeedOrderStatusService>();
         services.AddScoped<SupportDeskSeeder>();
         return services;

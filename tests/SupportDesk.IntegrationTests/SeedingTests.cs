@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using SupportDesk.Api.Endpoints;
+using SupportDesk.Core.Orders;
 using SupportDesk.Data;
 using SupportDesk.Data.Seeding;
 
@@ -26,7 +28,50 @@ public class SeedingTests(PostgresFixture postgres)
 
         var stored = await db.Tickets.SingleAsync(t => t.Number == seedTickets[0].Number, Ct);
         Assert.Equal(seedTickets[0].Body, stored.Body);
-        Assert.Equal(seedTickets[0].CreatedAt, stored.CreatedAt);
+    }
+
+    [Fact]
+    public async Task Fresh_database_gets_recent_dates_with_tickets_and_orders_moved_together()
+    {
+        await using var api = await SeededApi.StartAsync(postgres, Ct);
+        await api.Client.GetAsync(new Uri("/api/health", UriKind.Relative), Ct);
+
+        await using var db = api.CreateDbContext();
+        var newest = await db.Tickets.MaxAsync(t => t.CreatedAt, Ct);
+        Assert.InRange(DateTimeOffset.UtcNow - newest, TimeSpan.Zero, TimeSpan.FromDays(1) + TimeSpan.FromMinutes(5));
+        await AssertOrderKeepsItsDistanceAsync(api.Factory.Services, db);
+    }
+
+    [Fact]
+    public async Task Restart_keeps_order_dates_in_step_with_the_tickets_already_stored()
+    {
+        await using var first = await SeededApi.StartAsync(postgres, Ct);
+        await first.Client.GetAsync(new Uri("/api/health", UriKind.Relative), Ct);
+        await using var db = first.CreateDbContext();
+        // As if the database had been seeded ten days ago
+        await db.Tickets.ExecuteUpdateAsync(s => s.SetProperty(t => t.CreatedAt, t => t.CreatedAt.AddDays(-10)), Ct);
+        await db.Tickets.Where(t => t.Number == "T-1005").ExecuteDeleteAsync(Ct);
+
+        await using var second = new ApiFactory(first.ConnectionString, "Development");
+        using var client = second.CreateClient();
+        await client.GetAsync(new Uri("/api/health", UriKind.Relative), Ct);
+
+        await AssertOrderKeepsItsDistanceAsync(second.Services, db);
+        // A ticket added back later gets its place among the others, not a date of its own
+        var dates = await db.Tickets.OrderBy(t => t.Number).Select(t => t.CreatedAt).ToListAsync(Ct);
+        Assert.Equal(dates.Order(), dates);
+    }
+
+    /// <summary>T-1002 and its order are as far apart as in the seed files.</summary>
+    private static async Task AssertOrderKeepsItsDistanceAsync(IServiceProvider services, SupportDeskDbContext db)
+    {
+        var seedTicket = (await SeedFiles.ReadTicketsAsync(SeedPath.Value, Ct)).Single(t => t.Number == "T-1002");
+        var seedOrder = (await SeedFiles.ReadOrdersAsync(SeedPath.Value, Ct)).Single(o => o.OrderNumber == seedTicket.OrderNumber);
+        var created = await db.Tickets.Where(t => t.Number == "T-1002").Select(t => t.CreatedAt).SingleAsync(Ct);
+
+        var order = await services.GetRequiredService<IOrderStatusService>().FindAsync(seedOrder.OrderNumber, Ct);
+
+        Assert.Equal(seedTicket.CreatedAt - seedOrder.LastUpdate, created - order!.LastUpdate);
     }
 
     [Fact]

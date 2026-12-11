@@ -124,7 +124,8 @@ public class ReplyEndpointTests(PostgresFixture postgres)
         Assert.True(result.GetProperty("found").GetBoolean());
         Assert.Equal("Delayed", result.GetProperty("status").GetString());
         Assert.Equal("FedEx", result.GetProperty("carrier").GetString());
-        Assert.Equal(new DateTimeOffset(2026, 10, 11, 7, 30, 0, TimeSpan.Zero), result.GetProperty("lastUpdate").GetDateTimeOffset());
+        // The seed dates are moved to today (SeedingTests), so this one is recent
+        Assert.InRange(DateTimeOffset.UtcNow - result.GetProperty("lastUpdate").GetDateTimeOffset(), TimeSpan.FromDays(4), TimeSpan.FromDays(7));
         Assert.Contains("delayed", ReplyText(events), StringComparison.Ordinal);
 
         // Two calls in the tool loop, one usage row each, and the usage event adds them up
