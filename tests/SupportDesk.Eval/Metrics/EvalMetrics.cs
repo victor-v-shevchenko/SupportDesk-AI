@@ -64,6 +64,14 @@ public static class EvalMetricsCalculator
 {
     private const string SourceWord = @"(articles?|sources?|documents?|documentation|help (center|pages?|content)|knowledge base)";
 
+    private const string OwnInformation = @"(the information i have|our information)";
+
+    /// <summary>
+    /// Rejects a match whose sentence goes on with ", so …", except ", so I can't tell/say/confirm" (or "we"), which repeats
+    /// that the answer isn't known. ", so I can't refund you" is a decision, so it's still rejected.
+    /// </summary>
+    private const string AnswerFromSilence = @"(?![^.!?\n]*,\s*so\b(?!\s+(?:i|we)\s+(?:can|could) not (?:tell|say|confirm)\b))";
+
     /// <summary>
     /// Wordings a reply uses to say the sources don't cover the question, matched after contractions are written out
     /// (<see cref="Expand"/>: <c>don't</c> becomes <c>do not</c>), so models that write contractions and models that don't are
@@ -88,9 +96,11 @@ public static class EvalMetricsCalculator
         Pattern(@"\bnothing in (our|the)\b[^.!?\n]{0,30}\b" + SourceWord + @"\b[^.!?\n]{0,20}\b(covers?|mentions?|says?)\b"),
         Pattern(@"\bnot something i can\b"),
         // A policy counts only with a marker right after it (it is cited) and a verb about what a text says: "our policy does not cover accidental damage" states a policy.
-        // Here and for "the information I have", a following ", so …" draws an answer from the silence ("…doesn't specify a deposit, so none is needed"), which isn't "not covered"
-        Pattern(@"\bpolic(?:y|ies)\s*\[[0-9, ]+\](?:(?!\b(?:we|you|i|they)\b)[^.!?\n,;]){0,40}\b(do|does|did) not (mention|say|specify)\b(?![^.!?\n]*,\s*so\b)"),
-        Pattern(@"\bthe information i have (do|does|did) not (cover|address|mention|say)\b(?![^.!?\n]*,\s*so\b)"),
+        // Here and for the information the model has, a following ", so …" draws an answer from the silence ("…doesn't specify a deposit, so none is needed"),
+        // which isn't "not covered", unless it only says the reply can't tell (AnswerFromSilence)
+        Pattern(@"\bpolic(?:y|ies)\s*\[[0-9, ]+\](?:(?!\b(?:we|you|i|they)\b)[^.!?\n,;]){0,40}\b(do|does|did) not (mention|say|specify)\b" + AnswerFromSilence),
+        // "…doesn't include your order number" asks the customer for something; it says nothing about the sources
+        Pattern(@"\b" + OwnInformation + @" (do|does|did) not (cover|address|mention|say|include(?! your\b))\b" + AnswerFromSilence),
         Pattern(@"\bnot (covered|mentioned|included|addressed|specified|listed) (in|by|within) the information i have\b"),
     ];
 

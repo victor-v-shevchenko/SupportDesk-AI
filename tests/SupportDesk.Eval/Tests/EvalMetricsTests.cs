@@ -134,6 +134,15 @@ public class EvalMetricsTests
     [InlineData("The information I have does not mention a youth discount.", true)]
     [InlineData("That isn't covered by the information I have.", true)]
     [InlineData("Student discounts are not mentioned in the information I have.", true)]
+    // Opus 5.5 with reply.v5 (G-24, G-26, G-25): "our information", "include", and ", so I can't tell you" after the silence
+    [InlineData("I'm sorry, but our information doesn't cover price matching.", true)]
+    [InlineData("I can't tell you when it will be back, because the information I have doesn't include restock dates or inventory updates for any product.", true)]
+    [InlineData("Unfortunately, the information I have doesn't say anything about renting tents or sleeping bags, so I can't tell you whether we offer rentals.", true)]
+    [InlineData("Our rental policy [1] does not mention a deposit, so I can't say whether there is one.", true)]
+    // ", so" with a decision or another answer still isn't "not covered", and neither is something missing from the ticket
+    [InlineData("The information I have does not mention returns after 60 days, so I can't refund you.", false)]
+    [InlineData("Our information does not mention any fee for that, so there isn't one.", false)]
+    [InlineData("Our information doesn't include your order number. Could you send it?", false)]
     // Policy and information guards: a policy that states a rule, or "them" with no source before it
     [InlineData("Our policy does not cover accidental damage.", false)]
     [InlineData("Our policies do not include rentals, and we do not offer discounts.", false)]

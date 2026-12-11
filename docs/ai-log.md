@@ -425,3 +425,10 @@ Entry format (from CLAUDE.md):
 - What was wrong: `TicketPromptFormatter` labelled the ticket number just `Number:` and left the order line out when the ticket had no order, while the summary prompt asks for the order number, so the summary said "Order number: T-1015".
 - Fix: the label is `Ticket number:`, and a ticket with no order says `Order number: none` (`fix/ticket-number-label`).
 - Test: `TicketPromptFormatterTests.Labels_the_ticket_number_and_says_none_when_there_is_no_order_number`. It covers the prompt text, not what a model writes.
+
+## 2026-12-11 — The "not covered" metric missed three replies that said so
+- Step: 10
+- Found by: user (asked why the metric fell from 5/5 to 2/5 with `reply.v5`)
+- What was wrong: the phrase list didn't have "our information doesn't cover…" (G-24) or "the information I have doesn't include…" (G-26), and it rejected every sentence that goes on with ", so", including ", so I can't tell you whether we offer rentals" (G-25).
+- Fix: both wordings are in the list, and ", so I/we can't tell, say or confirm" no longer rejects a match (`fix/not-covered-phrases`).
+- Test: `EvalMetricsTests.Not_covered_is_a_phrase_match_that_refers_to_the_sources` has the three wordings, and ones that must still not count (", so I can't refund you", "doesn't include your order number").
