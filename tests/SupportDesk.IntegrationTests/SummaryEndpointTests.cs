@@ -56,7 +56,7 @@ public class SummaryEndpointTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var summary = await response.Content.ReadFromJsonAsync<TicketSummaryResponse>(JsonDefaults.Options, Ct);
         Assert.Equal(FirstSummary, summary!.Text);
-        Assert.Equal("summary.v2", summary.PromptVersion);
+        Assert.Equal("summary.v3", summary.PromptVersion);
         Assert.InRange(summary.GeneratedAt, before, DateTimeOffset.UtcNow.AddSeconds(1));
         var ticket = await api.Client.GetFromJsonAsync<TicketDetailResponse>($"/api/tickets/{id}", JsonDefaults.Options, Ct);
         Assert.Equal(summary, ticket!.Summary);
@@ -74,7 +74,7 @@ public class SummaryEndpointTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var ticket = await api.Client.GetFromJsonAsync<TicketDetailResponse>($"/api/tickets/{id}", JsonDefaults.Options, Ct);
         Assert.Equal(SecondSummary, ticket!.Summary!.Text);
-        Assert.Equal("summary.v2", ticket.Summary.PromptVersion);
+        Assert.Equal("summary.v3", ticket.Summary.PromptVersion);
         Assert.True(ticket.Summary.GeneratedAt > new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero));
     }
 

@@ -18,8 +18,8 @@ internal static class AiTestServices
     /// </summary>
     internal static readonly Dictionary<string, string?> BaseSettings = new()
     {
-        ["AI:Prompts:reply"] = "reply.v4",
-        ["AI:Prompts:summary"] = "summary.v2",
+        ["AI:Prompts:reply"] = "reply.v5",
+        ["AI:Prompts:summary"] = "summary.v3",
         ["AI:Prompts:classify"] = "classify.v2",
         ["AI:Ollama:Endpoint"] = "http://ollama.test:11434",
     };

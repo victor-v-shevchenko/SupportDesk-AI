@@ -54,7 +54,7 @@ public sealed class TracingTests
         Assert.All(trace.Chat, chat =>
         {
             Assert.Equal("Reply", chat.GetTagItem(SupportDeskTelemetry.Feature));
-            Assert.Equal("reply.v4", chat.GetTagItem(SupportDeskTelemetry.PromptVersion));
+            Assert.Equal("reply.v5", chat.GetTagItem(SupportDeskTelemetry.PromptVersion));
             Assert.Equal(7, chat.GetTagItem(SupportDeskTelemetry.TicketId));
             Assert.Equal(done.ReplyRunId.ToString(), chat.GetTagItem(SupportDeskTelemetry.ReplyRunId));
             Assert.Equal(500, chat.GetTagItem("gen_ai.usage.input_tokens"));
