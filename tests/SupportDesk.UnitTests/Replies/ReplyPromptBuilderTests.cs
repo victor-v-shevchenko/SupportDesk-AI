@@ -62,8 +62,10 @@ public class ReplyPromptBuilderTests
         Assert.DoesNotContain("suggest what the agent could check", system, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Reply_v5_keeps_the_tool_rules_of_v4_word_for_word()
+    [Theory]
+    [InlineData("reply.v4", "reply.v5")]
+    [InlineData("reply.v5", "reply.v6")]
+    public void A_new_reply_version_keeps_the_tool_rules_of_the_one_before_word_for_word(string before, string after)
     {
         static string ToolRules(string version)
         {
@@ -71,19 +73,7 @@ public class ReplyPromptBuilderTests
             return system[system.IndexOf("Tools:", StringComparison.Ordinal)..];
         }
 
-        Assert.Equal(ToolRules("reply.v4"), ToolRules("reply.v5"));
-    }
-
-    [Fact]
-    public void Reply_v6_keeps_the_tool_rules_of_v5_word_for_word()
-    {
-        static string ToolRules(string version)
-        {
-            var system = PromptStore.Load(Path.Combine(AppContext.BaseDirectory, "prompts"), "reply", version).System;
-            return system[system.IndexOf("Tools:", StringComparison.Ordinal)..];
-        }
-
-        Assert.Equal(ToolRules("reply.v5"), ToolRules("reply.v6"));
+        Assert.Equal(ToolRules(before), ToolRules(after));
     }
 
     [Fact]

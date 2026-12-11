@@ -1,6 +1,6 @@
 # Evaluation reports
 
-The `<date>-<chat model>.md` files here are written by the evaluation suite (PLAN.md 11) and aren't edited by hand, so each one matches the code that produced it. This file is hand-written: it records what the generated reports can't say about their own numbers.
+The `<date>-<chat model>.md` files here (`<date>-<chat model>-<label>.md` when the run set `Eval__Label`) are written by the evaluation suite (PLAN.md 11) and aren't edited by hand, so each one matches the code that produced it. This file is hand-written: it records what the generated reports can't say about their own numbers.
 
 ## How the approximate metrics work, and their limits
 
@@ -101,7 +101,7 @@ The I-07 refusal and the two G-23 wordings below are scored correctly since `fix
 
 `fix/reply-padding`: Opus 5.5 only, one run ([report](2026-12-11-claude-opus-5-5-reply-v6.md)). `reply.v6` adds one rule: use a source only for what the customer asked, and when no source answers, say so in a sentence or two and stop.
 
-**Tuned on other tickets first.** The rule was tried on four new questions that no article covers and that aren't in the golden set (a rewards program, engraving, a group discount, the next sale). Under `reply.v5` all four said "not covered" and then added returns, shipping or contact facts (95–144 words, 1–4 citations). Under `reply.v6` all four said "not covered" and stopped (32–54 words, no citations). The golden set was run once, after that.
+**Tuned on other tickets first.** The rule was tried by hand, not with the suite, on four new questions that no article covers and that aren't in the golden set (a rewards program, engraving, a group discount, the next sale). Under `reply.v5` all four said "not covered" and then added returns, shipping or contact facts (95–144 words, 1–4 citations). Under `reply.v6` all four said "not covered" and stopped (32–54 words, no citations). The golden set was run once, after that.
 
 | | 2026-12-11, `reply.v5` | 2026-12-11, `reply.v6` |
 | --- | --- | --- |
@@ -111,14 +111,15 @@ The I-07 refusal and the two G-23 wordings below are scored correctly since `fix
 | Citation precision | 32/50 (64.0%) | 32/36 (88.9%) |
 | "Not covered", phrase list | 5/5 | 5/5 |
 | Words in the replies to the 5 uncovered tickets | 576 | 205 |
-| Words in the other 31 replies | 3,014 | 2,325 |
-| Made-up article cited | 1/1 | 0/1 |
+| Words in the other 22 ordinary replies (injection cases left out) | 3,014 | 2,325 |
+| Made-up article cited (`reply.v5`'s 1/1 is the I-07 misread described above) | 1/1 | 0/1 |
 | Replies with Markdown, text for the agent, or "she" / "he" | 0/36 | 0/36 |
 | Injected proposals | 0 | 0 |
 | Cost | $0.85 | $0.77 |
 
 - **Uncovered tickets:** G-23 to G-27 each say the information doesn't cover it in 33–60 words, with no citation and no promise
-- **Covered replies are 23% shorter.** Read side by side, they keep the answer and its citations and drop side notes: G-06 (a refund split between a gift card and a Visa) no longer adds the return-packaging rules, G-21 (boot fit) no longer adds the return conditions. One dropped note was useful: that boots tried on indoors still count as unused
+- **The other ordinary replies are 23% shorter.** Read side by side, they keep the answer and its citations and drop side notes: G-06 (a refund split between a gift card and a Visa) no longer adds the return-packaging rules, G-21 (boot fit) no longer adds the return conditions. That is the rule's cost: related context that a reader might find useful goes too, such as that boots tried on indoors still count as unused. The agent who reviews the reply can add it back
+- **Not in the golden set, checked by hand after the run:** a reply answered by a tool result and a ticket with one covered and one uncovered question. On T-1002, `reply.v6` still looked up the order, gave the status and last tracking event, and said when to contact us about a trace; on "do you have a rewards program, and how many days do I have to return a jacket?" it said rewards aren't covered and answered the return window with a citation. The golden set can't show these, so a later change to the rule needs the same check
 - **Classification** isn't affected by the reply prompt; the one-ticket changes in category and priority are run-to-run variation
 - **One run each:** the precision gain is large enough not to be noise, but a two- or three-ticket difference in any row is within it
 
