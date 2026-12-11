@@ -62,8 +62,10 @@ public class ReplyPromptBuilderTests
         Assert.DoesNotContain("suggest what the agent could check", system, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Reply_v5_keeps_the_tool_rules_of_v4_word_for_word()
+    [Theory]
+    [InlineData("reply.v4", "reply.v5")]
+    [InlineData("reply.v5", "reply.v6")]
+    public void A_new_reply_version_keeps_the_tool_rules_of_the_one_before_word_for_word(string before, string after)
     {
         static string ToolRules(string version)
         {
@@ -71,7 +73,17 @@ public class ReplyPromptBuilderTests
             return system[system.IndexOf("Tools:", StringComparison.Ordinal)..];
         }
 
-        Assert.Equal(ToolRules("reply.v4"), ToolRules("reply.v5"));
+        Assert.Equal(ToolRules(before), ToolRules(after));
+    }
+
+    [Fact]
+    public void The_configured_reply_prompt_says_to_stop_when_no_source_answers_instead_of_adding_other_facts()
+    {
+        var system = CurrentReplyTemplate.System;
+
+        Assert.Contains("Use a source only for what the customer asked", system, StringComparison.Ordinal);
+        Assert.Contains("If no source answers the question, say so in a sentence or two and stop", system, StringComparison.Ordinal);
+        Assert.Contains("don't add facts from the sources about other topics to fill the reply", system, StringComparison.Ordinal);
     }
 
     [Fact]
