@@ -4,7 +4,7 @@
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=victor-v-shevchenko_SupportDesk-AI&metric=alert_status)](https://sonarcloud.io/summary/overall?id=victor-v-shevchenko_SupportDesk-AI)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=victor-v-shevchenko_SupportDesk-AI&metric=coverage)](https://sonarcloud.io/component_measures?id=victor-v-shevchenko_SupportDesk-AI&metric=coverage)
 
-![The ticket page: a suggested reply streamed with numbered citations, an order lookup card and a follow-up proposal waiting for Confirm](docs/images/ticket-reply.png)
+![The ticket page for T-1002 with Claude Opus 5.5: an order lookup card, a follow-up proposal waiting for Confirm, and a suggested reply with numbered citations](docs/images/ticket-reply.png)
 
 <sub>Taken with the fake provider (the dev-container quick start below): the reply, tool calls and token counts are scripted, and the fake embeddings are hashes, so which article the reply cites is arbitrary.</sub>
 
