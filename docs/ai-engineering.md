@@ -41,7 +41,7 @@ The rules behind each box are in [CLAUDE.md](../CLAUDE.md), the design in [PLAN.
 - **Tests with the code, not after.** A bug fix starts with a failing test
 - **Checks before a pull request:** a build with no warnings (analyzers at `latest-recommended`, warnings as errors), the CI test set, Angular tests, lint and end-to-end tests when the UI changed, and the SonarQube for IDE findings
 - **UI work is checked in a browser.** The main session opens the running app through the Playwright MCP server and takes a screenshot of new UI
-- **Every review finding is fixed or answered** in the pull request. A real bug gets a failing test, then the fix, then an entry in [docs/ai-log.md](ai-log.md)
+- **Every review finding is fixed or answered** in the pull request. A real bug gets a failing test where one can be written, then the fix, then an entry in [docs/ai-log.md](ai-log.md)
 - **The engineer merges.** Step 1 was pushed straight to `main`, because the CI check that branch protection requires didn't exist yet. From step 2 on, Claude Code opened every pull request and the engineer merged each one
 - **Paid model runs need approval.** The evaluation against a hosted model runs only after the engineer approves the cost, estimated from a 3-ticket dry run
 
@@ -63,7 +63,7 @@ The reviewer is meant to run on a different model from the one that wrote the co
 | 9. [Adversarial tests](specs/09-adversarial.md) | Sonnet 5.5 (subagent) | Opus 5.5 |
 | 10. [Evaluation](specs/10-evaluation.md) | Sonnet 5.5 (subagent) | Opus 5.5 |
 | 11. [UI polish and end-to-end tests](specs/11-ui-e2e.md) | Sonnet 5.5 (subagent) | Opus 5.5 |
-| 12. [Final review and README](specs/12-readme.md) | Sonnet 5.5 (`implementer`, the fix branches) and Opus 5.5 (README, PLAN.md) | Opus 5.5 |
+| 12. [Final review and README](specs/12-readme.md) | Sonnet 5.5 (`implementer`, the fix branches) and Opus 5.5 (README, PLAN.md) | Opus 5.5 (same model for the README and PLAN.md) |
 | 13. [OpenTelemetry tracing](specs/13-tracing.md) | Opus 5.5 (main session) | Opus 5.5 (same model) |
 | 14. [OpenTelemetry metrics](specs/14-metrics.md) | Opus 5.5 (main session) | Opus 5.5 (same model) |
 | 15. [OpenTelemetry structured logs](specs/15-logs.md) | Sonnet 5.5 (`implementer`), with later fixes by Opus 5.5 (main session) | Opus 5.5 |

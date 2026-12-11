@@ -7,7 +7,7 @@ One spec per step, written before the code, with its scope and acceptance criter
 | Spec | Criteria ticked in |
 | --- | --- |
 | [1. Skeleton and workflow](01-skeleton.md) | The file itself, since step 1 was pushed straight to `main`; ticked by [#3](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/3) |
-| [2. Tickets and knowledge base](02-tickets-kb.md) | [#4](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/4) |
+| [2. Tickets and knowledge base](02-tickets-kb.md) | [#4](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/4); the file by [#5](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/5) |
 | [3a. Pipeline and fake provider](03a-pipeline.md) | [#6](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/6) |
 | [3b. Safeguards](03b-safeguards.md) | [#7](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/7) |
 | [4. Embeddings](04-embeddings.md) | [#8](https://github.com/victor-v-shevchenko/SupportDesk-AI/pull/8) |

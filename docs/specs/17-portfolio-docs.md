@@ -65,7 +65,7 @@ The step 12 README answered "what is everything" in one 207-line page: quick sta
 
 ## Follow-up: findings after the merge
 
-Branch `fix/portfolio-docs-findings`, after #80. A read of the merged docs, compared with the engineer's TimeTrack project, found claims that were too strong and things that were missing. Still documentation only, but it also touches the brief and this folder, which the scope above left out:
+Branch `fix/portfolio-docs-findings`, after #80. A read of the merged docs found claims that were too strong and things that were missing. Still documentation only, but it also touches the brief and this folder, which the scope above left out:
 
 - [ ] The same-model review exceptions name the README and PLAN.md part of step 12 everywhere they're listed, and the README says which model implemented which steps
 - [ ] The README doesn't claim more than the repository shows: tests for bugs (59 of 66), what the reviewer can read, who implements, and the evaluation's denominators and leak check
