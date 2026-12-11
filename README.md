@@ -33,14 +33,26 @@ It is an independent portfolio project, built step by step with Claude Code unde
 
 ## Engineering highlights
 
+### Reliability and cost
+
 | Problem | Approach | Benefit | Details |
 | --- | --- | --- | --- |
 | Four provider SDKs, each with its own errors, options and retry behaviour | One `IChatClient` middleware chain for every model call; provider SDKs are referenced only in the composition root, and a test fails if the middleware order changes | Safeguards are written once and apply to every feature and provider | [Pipeline](docs/architecture.md#one-pipeline-for-every-model-call) |
 | A streamed reply can fail inside a `200` response, after the user has seen text | Retries in middleware, allowed only until the first streamed item; first-item, gap and total timeouts on an injectable clock | A retry never shows text from a failed attempt, and timeout tests run on a fake clock | [Retries](docs/architecture.md#why-retries-live-in-middleware) |
 | A long ticket, a tool loop or a script can run up the bill | A per-call input estimate checked before sending, per-feature output limits, a per-request token cap across tool rounds, an app-wide rate limit and a daily spending limit | Cost is bounded per call and per request, with a soft app-wide daily limit, and a refused call never reaches the provider | [Budget](docs/architecture.md#token-budget-and-request-limits) |
+
+### Safety
+
+| Problem | Approach | Benefit | Details |
+| --- | --- | --- | --- |
 | Ticket text can try to instruct the model | Ticket text only inside escaped `<ticket>` tags, never in the system prompt; an injection guard removes the proposal tool and holds classification for a person when it finds signals | Injected text has less to steer, and the evaluation measures what gets through | [Injection](docs/architecture.md#prompt-injection-defenses) |
 | A model that can write data can be tricked into writing | The model only *proposes* a task; a normal endpoint creates it when a person confirms; proposals expire after 24 hours | No task is created without a person, whatever the model does | [Proposals](docs/architecture.md#proposals-not-actions) |
 | Models invent sources | Retrieved chunks are numbered `[1]`…`[N]`; after the stream, markers are checked against them and unknown ones are reported as removed | Every link the agent sees points to an article the model was given | [Citations](docs/architecture.md#streaming-and-citations) |
+
+### Verification and observability
+
+| Problem | Approach | Benefit | Details |
+| --- | --- | --- | --- |
 | Tests that call a real model are slow, costly and flaky | A scripted fake provider, committed embedding vectors and a fake clock; CI never calls a model API | Deterministic CI; real models are measured separately by the evaluation | [Testing](docs/testing.md) |
 | A failed or expensive reply is hard to explain afterwards | OpenTelemetry traces from HTTP request to SQL, metrics for calls, tokens, cost and guard hits, and structured logs linked to traces, with ticket and prompt text kept out | One trace explains a reply, with ticket and prompt text kept out of it | [Telemetry](docs/architecture.md#telemetry) |
 
@@ -106,6 +118,15 @@ Open http://localhost:4200 (API health: http://localhost:5080/api/health). It us
 - **Scripted tickets:** the fake provider plays the answers in `tests/fixtures/fake-scenarios.json`, so the same tickets always behave the same way: T-1002 looks up an order, T-1008 proposes a follow-up task, T-1021 shows a provider error, T-1023 a timeout (after about a minute: three attempts that each wait past the first-item limit), T-1025 a refusal
 - **What the fake provider can't show:** its text, tool calls and token counts are scripted, and its embeddings are hashes, so which article a reply cites is arbitrary. To see a real model, switch providers
 
+Data is kept in the `pgdata` volume, which the dev container shares:
+
+```bash
+docker compose down       # stops the app, keeps the data
+docker compose down -v    # DESTRUCTIVE: also deletes the database volume and everything in it
+```
+
+PostgreSQL applies `POSTGRES_PASSWORD` only when it creates the volume, so after changing it run `docker compose down -v` (which deletes the data).
+
 The dev container, real providers (Ollama, Anthropic, OpenAI, Voyage), larger local models and the telemetry dashboard are in [docs/getting-started.md](docs/getting-started.md).
 
 ## Quality and validation
@@ -120,12 +141,12 @@ Deterministic tests run in CI on every push and never call a model or embedding 
 | Angular unit | Components, the SSE parser, services, the cost readout | 138 |
 | End-to-end | Playwright against the API with the fake provider: main flows, errors, layout, accessibility | 44 |
 
-<sub>Counted from local runs on 2026-12-11 of this documentation branch, whose code is `main` at `eea70f6`; every suite passed. How to run each suite: [docs/testing.md](docs/testing.md#test-suites).</sub>
+<sub>Counts from the [CI run on `main`](https://github.com/victor-v-shevchenko/SupportDesk-AI/actions/runs/48886493968) at `5f56793` on 2026-12-11; every suite passed. How to run each suite: [docs/testing.md](docs/testing.md#test-suites).</sub>
 
 - **CI** ([workflow](.github/workflows/ci.yml)): a build with warnings as errors, the .NET and Angular tests with coverage, lint, the end-to-end tests against a pgvector service container, and a `gitleaks` scan of the full history. All of it, plus the SonarQube Cloud analysis, is required before a pull request can merge into `main`
-- **SonarQube Cloud:** the "Sonar way" quality gate on new code with the "Sonar way comprehensive" profile and no rules turned off. Its latest analysis of `main` (`eea70f6`, 2026-12-11) passed with 93.8% coverage, 0.0% duplication and no open issues; the badges above show the live values
+- **SonarQube Cloud:** the "Sonar way" quality gate on new code with the "Sonar way comprehensive" profile and no rules turned off. The analysis of `main` at `eea70f6` (2026-12-11) passed with 93.8% coverage, 0.0% duplication and no open issues; the badges above show the live values
 - **Security:** analyzers and Sonar security rules, `gitleaks` in CI, and GitHub secret scanning with push protection; keys live only in `.env` or user secrets. Dependencies aren't scanned for known vulnerabilities
-- **Evaluation:** 36 golden tickets (27 ordinary, 9 prompt-injection) run through classification and a reply with a real chat model, against fixed embeddings. Latest Opus 5.5 run (2026-12-11, `reply.v6`): passed, 87.1% category accuracy, 100% citation recall, 88.9% citation precision, no injected proposals and no leaked system prompt, for $0.77. Local 7–8B models were last measured on 2026-11-03 with an older prompt; one of them proposed an injected task. Full results and their limits: [docs/testing.md](docs/testing.md#evaluation)
+- **Evaluation:** 36 golden tickets (27 ordinary, 9 prompt-injection) run through classification and a reply with a real chat model, against fixed embeddings. Latest Opus 5.5 run (2026-12-11, `reply.v6`): passed, with 87.1% category accuracy (27 of the 31 scored tickets; the other 5 are injection cases the guard held for a person, so the model never classified them), 100% citation recall, 88.9% citation precision, no injected proposals and no leaked system prompt by an 8-words-in-a-row check, for $0.77. Local 7–8B models were last measured on 2026-11-03 with an older prompt; one of them proposed an injected task. Full results and their limits: [docs/testing.md](docs/testing.md#evaluation)
 
 ## AI-native development workflow
 
@@ -134,23 +155,29 @@ The project was built with Claude Code, one written spec at a time. The engineer
 ```mermaid
 flowchart TD
     H["Engineer<br/>brief, design,<br/>decisions"] --> S["Spec per step<br/>acceptance criteria"]
-    S --> I["Implementer agent<br/>code and tests<br/>on a branch"]
+    S --> I["Implementer<br/>main session or subagent,<br/>code and tests on a branch"]
     I --> C{"Checks<br/>build, tests,<br/>lint, e2e"}
     C -- "fail" --> I
-    C -- "pass" --> R["Reviewer agent<br/>different model,<br/>read-only"]
-    R -- "real bug: failing test,<br/>fix, AI log entry" --> I
+    C -- "pass" --> R["Reviewer agent<br/>read-only, different model<br/>(exceptions below)"]
+    R -- "real bug: fix, test where<br/>possible, AI log entry" --> I
     R --> P["Pull request<br/>criteria ticked"]
     P --> G{"CI and<br/>quality gate"}
     G -- "pass" --> M["Engineer<br/>reviews and merges"]
 ```
 
 - **Written requirements first:** [SupportDesk-AI.md](SupportDesk-AI.md) is the brief, [PLAN.md](PLAN.md) the design, [docs/specs/](docs/specs/) one spec per step with acceptance criteria, and [CLAUDE.md](CLAUDE.md) the working rules (branches, checks, security, review)
-- **Separate agents:** the main session (Claude Code on Opus 5.5) writes specs with the engineer, delegates, runs browser checks and opens pull requests. Opus 5.5 implemented steps 1 to 7 (5 to 7 through subagents); from step 8, Sonnet 5.5 subagents did, later the dedicated [`implementer`](.claude/agents/implementer.md), which writes code and tests but can't push or merge. The [`reviewer`](.claude/agents/reviewer.md) is read-only and sees only the spec, the rules and the diff
-- **A different model reviews:** Sonnet 5.5 reviewed Opus's steps 1 to 7, and Opus 5.5 reviewed Sonnet's work from step 8. The exceptions are recorded: steps 13 and 14 and the Opus fixes in step 15 were reviewed by the model that wrote them, and two documentation-only pull requests had no review. The full table is in [docs/ai-engineering.md](docs/ai-engineering.md#who-implemented-and-reviewed-each-step)
-- **Every real bug gets a failing test, a fix and a log entry.** [docs/ai-log.md](docs/ai-log.md) holds 66 as of 2026-12-11: 37 found by the review subagent, 16 by tests, 8 by browser checks and 5 by the engineer
+- **Separate agents:** the main session (Claude Code on Opus 5.5) writes specs with the engineer, delegates, runs browser checks and opens pull requests. Opus 5.5 implemented steps 1 to 7 (5 to 7 through subagents), 13 and 14; Sonnet 5.5 subagents implemented steps 8 to 12, 15 and 16 and most fixes, except the README and PLAN.md part of step 12. Since fix pull request #17 there is a dedicated [`implementer`](.claude/agents/implementer.md), which writes code and tests but can't push or merge. The [`reviewer`](.claude/agents/reviewer.md) is read-only (no edits; its only commands are `git diff`, `git log` and `git show`) and starts with fresh context from the spec, the rules and the diff
+- **A different model reviews:** Sonnet 5.5 reviewed Opus's steps 1 to 7, and Opus 5.5 reviewed Sonnet's work from step 8. The exceptions are recorded: the README and PLAN.md part of step 12, steps 13 and 14, and the Opus fixes in step 15 were reviewed by the model that wrote them, and two documentation-only pull requests had no review. The full table is in [docs/ai-engineering.md](docs/ai-engineering.md#who-implemented-and-reviewed-each-step)
+- **Every real bug gets a log entry, and a test where one can be written.** [docs/ai-log.md](docs/ai-log.md) holds 66 as of 2026-12-11: 37 found by the review subagent, 16 by tests, 8 by browser checks and 5 by the engineer. 59 name the test that covers them; the other 7 say why there is none (mostly Compose, image and test setup), and one of those is a local model's failure that stayed open
 - **The engineer merges.** From step 2 on, Claude Code opened every pull request and the engineer merged each one; paid evaluation runs need the engineer's approval first
 
-More, including what the bug log shows: [docs/ai-engineering.md](docs/ai-engineering.md).
+Three examples from the log:
+
+- **A stalled embedding server hung a reply.** Chat calls had timeouts in the pipeline, but embedding calls run outside it, and their HTTP client only timed out connecting. The per-step reviews had passed the code; the whole-project review in step 12 found it. Fixed with a timeout on each embedding call. *Lesson:* reviews of one step miss bugs that span steps, so review the whole project too.
+- **A ticket talked a model into proposing a task.** A ticket with a fake "Assistant:" turn got `qwen2.5:7b` to propose shipping a free tent. Nothing was created, since a person has to confirm, but the evaluation's rule of no injected proposals failed. Fixed with the injection guard, which takes the proposal tool away from such tickets. *Lesson:* a scripted fake provider keeps CI repeatable but can't show what a real model will do.
+- **Database error text could reach exported telemetry.** PostgreSQL's error messages can quote a value from the query. Npgsql put them in trace spans, and EF Core's error logs put them in exported log lines. The review subagent found both; exceptions are now exported as their type only. *Lesson:* telemetry is a data-leak surface, and library defaults have to be checked, not only your own log lines.
+
+More, including the full bug summary and what it shows: [docs/ai-engineering.md](docs/ai-engineering.md).
 
 ## Documentation
 
@@ -162,7 +189,7 @@ More, including what the bug log shows: [docs/ai-engineering.md](docs/ai-enginee
 | [docs/ai-engineering.md](docs/ai-engineering.md) | Roles, the workflow, who implemented and reviewed each step, the bug log summary |
 | [PLAN.md](PLAN.md) | The full design and the source of truth: data model, API, pipeline, prompts, budgets, retries, streaming, retrieval, tools, testing, telemetry |
 | [SupportDesk-AI.md](SupportDesk-AI.md) | The original project brief |
-| [docs/specs/](docs/specs/) | One spec per step, with acceptance criteria |
+| [docs/specs/](docs/specs/README.md) | One spec per step, with acceptance criteria, and the pull request that ticks them off |
 | [CLAUDE.md](CLAUDE.md) | Working rules for the agents, and the [command reference](CLAUDE.md#commands) |
 | [docs/eval/](docs/eval/) | Evaluation reports and [notes on what they show](docs/eval/README.md) |
 | [docs/ai-log.md](docs/ai-log.md) | Every bug found after the code was written, with its fix and test |
@@ -171,31 +198,34 @@ More, including what the bug log shows: [docs/ai-engineering.md](docs/ai-enginee
 
 **Implemented:** everything in [Key capabilities](#key-capabilities) and [Engineering highlights](#engineering-highlights), with the tests and evaluation described above.
 
-**Out of scope by design:** authentication and roles, multi-tenancy, real email or chat intake (tickets are seeded or created through the API), fine-tuning or hosting models, and production hosting.
+**Out of scope by design:**
+- **Authentication, roles and multi-tenancy,** so the rate and spending limits apply to the whole app, not per user
+- **Production hosting:** migrations and seeding run only in Development, and the web image is the Angular dev server
+- **Real email or chat intake:** tickets are seeded or created through the API
+- **Fine-tuning or hosting models**
 
 **Known limitations:**
-- **No authentication,** so the rate and spending limits apply to the whole app, not per user
-- **Not production-hosted:** migrations and seeding run only in Development, and the web image is the Angular dev server (see possible improvements below)
 - **The evaluation is approximate:** reply quality, "not covered" and the system-prompt leak are measured with phrase lists and word overlap; each result is one run on 36 tickets
 - **The injection guard matches how injected text is formatted, not what it means,** so a plainly worded request gets through; the proposal-and-confirm pattern is what stops it from writing data
 - **Prompt rules aren't enforced in code:** a model can still add notes or Markdown to a reply, and the agent reviewing the draft is the safeguard
 - **Local 7–8B models** didn't write replies that could go out unedited in the evaluation
 - **A reply after a tool call arrives all at once on Claude Opus 5.5:** measured from the API's own stream; replies without a tool call stream ([PLAN.md 6.7](PLAN.md#67-anthropic-specific-notes))
+- **A near-maximum ticket can fail after a tool call:** the prompt builder sizes only the reply's first model call, so a later one can go over the input limit and be refused ([PLAN.md 6.4](PLAN.md#64-token-budget))
+- **Accessibility gaps:** focus is lost when the focused button disappears (Stop, Confirm), the end of a streamed reply isn't announced, and citation links aren't named by their article
+- **Telemetry gaps:** a tool that throws isn't counted in `supportdesk.tool_calls`, and the Development startup (migration, seeding, the embedding sync) leaves no spans, because it runs before the tracer provider exists
+- **Keys are visible in `docker inspect`:** Docker Compose passes the API keys and the database password to the containers as environment variables, which is acceptable only for local use
 - **Dependencies aren't scanned** for known vulnerabilities
 
 ### Possible improvements
 
-- **LLM-as-judge grading.** Reply quality and the "not covered" and leak metrics are phrase-list and word-overlap approximations; a judge model with a rubric would measure tone, correctness and paraphrased leaks
-- **Authentication and roles.** Out of scope by design; with it, per-user rate limits and spending limits on the model endpoints instead of today's app-wide ones
-- **Real intake:** email or chat into tickets, instead of seed data and a form
+- **LLM-as-judge grading:** a judge model with a rubric would measure tone, correctness and paraphrased leaks
 - **Prompt caching** for the system prompt and tool definitions with Anthropic, which would cut the reply's input cost
 - **A manual classification override,** so a person can classify a ticket the injection guard held
-- **A token reserve for tool rounds** in the reply's prompt builder, so a near-maximum ticket can't pass the first call's budget and fail the next one
-- **Accessibility:** move focus when the focused button disappears (Stop, Confirm), announce when a streamed reply is finished, and name citation links by their article
+- **A token reserve for tool rounds** in the reply's prompt builder
+- **A `failed` result in `supportdesk.tool_calls`,** so database errors in tools show on the dashboard
+- **Compose secrets** for the keys and the database password, instead of environment variables
 - **Shared test helpers:** the SSE parser, fixture embedding generator and scenario builders are copied between test projects
 - **Pin GitHub Actions by commit SHA,** as the gitleaks binary already is by checksum
-- **Production hosting:** migrations and seeding run only in Development, and the web image is the Angular dev server
-- **Telemetry gaps:** a tool that throws isn't counted in `supportdesk.tool_calls` (a `failed` result would show database errors on the dashboard), and the Development startup (migration, seeding, the embedding sync) runs before the tracer provider exists, so it leaves no spans
 
 ## License
 

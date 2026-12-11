@@ -3,6 +3,7 @@
 The fastest way to see the app is the README's [quick start](../README.md#quick-start): Docker Compose with the fake provider, with no API key and no Ollama. This page covers the rest: the dev container, real model providers, larger local models and telemetry. The full command list, including tests and the evaluation, is the table in [CLAUDE.md](../CLAUDE.md#commands).
 
 - [Prerequisites](#prerequisites)
+- [Stopping and resetting](#stopping-and-resetting)
 - [Dev container (VS Code)](#dev-container-vs-code)
 - [Switching providers](#switching-providers)
 - [Larger local models](#larger-local-models)
@@ -19,6 +20,17 @@ cp .env.example .env    # then set POSTGRES_PASSWORD to any value
 ```
 
 Run one path at a time: Docker Compose and the dev container both use ports 4200, 5080 and 5432.
+
+## Stopping and resetting
+
+Data is kept in the `pgdata` volume. Docker Compose and the dev container share it, so a reset clears both:
+
+```bash
+docker compose down       # stops the app, keeps the data
+docker compose down -v    # DESTRUCTIVE: also deletes the database volume and everything in it
+```
+
+PostgreSQL applies `POSTGRES_PASSWORD` only when it creates the volume. After changing it in `.env`, the API can't sign in to the old database until you run `docker compose down -v` (which deletes the data). The next start creates and seeds a new database.
 
 ## Dev container (VS Code)
 
