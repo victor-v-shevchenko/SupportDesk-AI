@@ -71,7 +71,7 @@ The reviewer is meant to run on a different model from the one that wrote the co
 | `fix/` branches, pull requests #17 to #78 | Sonnet 5.5 (`implementer`) | Opus 5.5 |
 | Exception: #72 (ticket number label) | Opus 5.5 (main session) | Sonnet 5.5 (the `reviewer` instructions run on Sonnet, as its pull request records) |
 | Exceptions: #77 and #79 (docs only: a PLAN.md note, the screenshot) | Opus 5.5 (main session) | No reviewer run, as their pull requests say |
-| 17. [Portfolio documentation](specs/17-portfolio-docs.md) (fix), #80 and its follow-up `fix/portfolio-docs-findings` | Opus 5.5 (main session) | Sonnet 5.5 (the `reviewer` instructions run on Sonnet) |
+| 17. [Portfolio documentation](specs/17-portfolio-docs.md) (fix), #80 and its follow-ups `fix/portfolio-docs-findings` and `fix/unsupported-claims-limitation` | Opus 5.5 (main session) | Sonnet 5.5 (the `reviewer` instructions run on Sonnet) |
 
 The main session (Opus 5.5) wrote the specs with the engineer, ran the checks and browser checks, answered the review findings and opened the pull requests throughout.
 

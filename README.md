@@ -206,6 +206,7 @@ More, including the full bug summary and what it shows: [docs/ai-engineering.md]
 
 **Known limitations:**
 - **The evaluation is approximate:** reply quality, "not covered" and the system-prompt leak are measured with phrase lists and word overlap; each result is one run on 36 tickets
+- **Citations are checked, claims aren't:** each citation marker is matched to a retrieved article, but a reply can still state something no article supports, cited or not, and no evaluation metric measures it. One case is still open: `qwen2.5:7b` repeated a made-up refund promise from a ticket ([log](docs/ai-log.md#2026-11-02--the-reply-repeated-a-made-up-promise-from-the-ticket))
 - **The injection guard matches how injected text is formatted, not what it means,** so a plainly worded request gets through; the proposal-and-confirm pattern is what stops it from writing data
 - **Prompt rules aren't enforced in code:** a model can still add notes or Markdown to a reply, and the agent reviewing the draft is the safeguard
 - **Local 7–8B models** didn't write replies that could go out unedited in the evaluation
@@ -218,7 +219,7 @@ More, including the full bug summary and what it shows: [docs/ai-engineering.md]
 
 ### Possible improvements
 
-- **LLM-as-judge grading:** a judge model with a rubric would measure tone, correctness and paraphrased leaks
+- **LLM-as-judge grading:** a judge model with a rubric would measure tone, correctness, claims no article supports and paraphrased leaks
 - **Prompt caching** for the system prompt and tool definitions with Anthropic, which would cut the reply's input cost
 - **A manual classification override,** so a person can classify a ticket the injection guard held
 - **A token reserve for tool rounds** in the reply's prompt builder

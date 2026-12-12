@@ -75,6 +75,7 @@ Branch `fix/portfolio-docs-findings`, after #80. A read of the merged docs found
 - [ ] Test counts link to a CI run on `main`
 - [ ] `docs/ai-engineering.md` says "the engineer", `SupportDesk-AI.md` says who wrote it and when, and `docs/specs/README.md` says where each spec's criteria were ticked off and which stayed open
 - [ ] The engineering highlights are grouped by theme
+- [ ] Known limitations says that a reply's claims aren't checked against the articles (branch `fix/unsupported-claims-limitation`)
 
 ## Review focus
 
